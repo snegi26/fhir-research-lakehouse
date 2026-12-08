@@ -8,7 +8,10 @@ RUN       := $(UV) run --frozen
 FRL       := $(RUN) frl
 HAPI_PORT ?= 8080
 HAPI_URL  ?= http://localhost:$(HAPI_PORT)/fhir
-export FRL_RUN_ID ?= $(shell date -u +%Y%m%dT%H%M%SZ)-make
+ifndef FRL_RUN_ID
+FRL_RUN_ID := $(shell date -u +%Y%m%dT%H%M%SZ)-make
+endif
+export FRL_RUN_ID
 
 -include .env
 export

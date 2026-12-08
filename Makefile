@@ -34,7 +34,7 @@ up: ## Start HAPI FHIR + Postgres and wait for /fhir/metadata
 
 wait:
 	@for i in $$(seq 1 90); do \
-	  if curl -sf -o /dev/null "$(HAPI_URL)/metadata"; then echo "HAPI ready"; exit 0; fi; sleep 4; \
+	  if curl -sf --max-time 10 -o /dev/null "$(HAPI_URL)/metadata"; then echo "HAPI ready"; exit 0; fi; sleep 4; \
 	done; echo "HAPI did not become ready" >&2; exit 1
 
 load: up ## M2: load bundles into HAPI (ordered, resumable), reconcile counts, run interop tests

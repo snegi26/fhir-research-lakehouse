@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -35,3 +36,15 @@ def bundles_dir(settings: Settings) -> Path:
     if not any(path.glob("*.json")):
         pytest.skip("no generated bundles (run `make generate`)")
     return path
+
+
+@pytest.fixture(scope="session")
+def lakehouse_spark(settings: Settings) -> Iterator[Any]:
+    """One Spark/Pathling session for all pipeline tests (Spark cannot restart in one process)."""
+    from frl.spark import pathling_context, table_path
+
+    if not (table_path(settings, "silver.patient_v") / "_delta_log").exists():
+        pytest.skip("lakehouse not built (run `make transform`)")
+    pc = pathling_context(settings)
+    yield pc.spark
+    pc.spark.stop()

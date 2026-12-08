@@ -1,0 +1,17 @@
+# Medication requests linked to the condition they treat (MedicationRequest.reasonReference -> Condition).
+PREFIX fhir: <http://hl7.org/fhir/>
+SELECT ?condition_code ?condition_display ?rxnorm ?medication (COUNT(?med) AS ?requests)
+WHERE {
+  ?med a fhir:MedicationRequest ;
+       fhir:MedicationRequest.reasonReference/fhir:Reference.reference/fhir:value ?cref ;
+       fhir:MedicationRequest.medicationCodeableConcept/fhir:CodeableConcept.coding ?mc .
+  ?mc fhir:Coding.code/fhir:value ?rxnorm .
+  OPTIONAL { ?mc fhir:Coding.display/fhir:value ?medication }
+  BIND(IRI(CONCAT("https://frl.example.org/fhir/", ?cref)) AS ?cond)
+  ?cond a fhir:Condition ;
+        fhir:Condition.code/fhir:CodeableConcept.coding ?cc .
+  ?cc fhir:Coding.code/fhir:value ?condition_code .
+  OPTIONAL { ?cc fhir:Coding.display/fhir:value ?condition_display }
+}
+GROUP BY ?condition_code ?condition_display ?rxnorm ?medication
+ORDER BY DESC(?requests) ?condition_code ?rxnorm

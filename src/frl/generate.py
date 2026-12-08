@@ -119,9 +119,7 @@ def _us_properties(settings: Settings) -> Path:
     out = settings.path("state") / "synthea-us.properties"
     out.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        line
-        for line in SYNTHEA_PROPERTIES.read_text().splitlines()
-        if not line.startswith(("generate.", "# Ontario"))
+        line for line in SYNTHEA_PROPERTIES.read_text().splitlines() if not line.startswith(("generate.", "# Ontario"))
     ]
     out.write_text("\n".join(lines) + "\n")
     return out
@@ -286,16 +284,21 @@ def generate(settings: Settings) -> dict[str, Any]:
     return manifest
 
 
-def _excluded_types() -> list[str]:
+def synthea_property(key: str) -> str | None:
+    """Value of ``key`` in ``config/synthea.properties`` (None if absent)."""
     for line in SYNTHEA_PROPERTIES.read_text().splitlines():
-        if line.startswith("exporter.fhir.excluded_resources"):
-            return [t.strip() for t in line.split("=", 1)[1].split(",") if t.strip()]
-    return []
+        name, sep, value = line.partition("=")
+        if sep and name.strip() == key:
+            return value.strip()
+    return None
 
 
-def _check_acceptance(
-    run: SyntheaRun, bulk_run: SyntheaRun, bundles: dict[str, Any], bulk: dict[str, Any]
-) -> None:
+def _excluded_types() -> list[str]:
+    raw = synthea_property("exporter.fhir.excluded_resources") or ""
+    return [t.strip() for t in raw.split(",") if t.strip()]
+
+
+def _check_acceptance(run: SyntheaRun, bulk_run: SyntheaRun, bundles: dict[str, Any], bulk: dict[str, Any]) -> None:
     problems = []
     if bundles["patient_bundles"] != run.total:
         problems.append(f"patient bundles {bundles['patient_bundles']} != Synthea records {run.total}")

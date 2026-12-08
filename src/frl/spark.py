@@ -63,9 +63,7 @@ def register_tables(spark: SparkSession, settings: Settings) -> None:
         if not location.exists():
             continue
         for table_dir in sorted(p for p in location.iterdir() if (p / "_delta_log").exists()):
-            spark.sql(
-                f"CREATE TABLE IF NOT EXISTS {schema}.`{table_dir.name}` USING DELTA LOCATION '{table_dir}'"
-            )
+            spark.sql(f"CREATE TABLE IF NOT EXISTS {schema}.`{table_dir.name}` USING DELTA LOCATION '{table_dir}'")
 
 
 def write_table(spark: SparkSession, settings: Settings, df: DataFrame, fq_name: str) -> int:

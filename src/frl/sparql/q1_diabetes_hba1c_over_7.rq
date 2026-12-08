@@ -1,0 +1,20 @@
+# Patients with a SNOMED CT type 2 diabetes condition (44054006) and an HbA1c (LOINC 4548-4) above 7 %.
+PREFIX fhir: <http://hl7.org/fhir/>
+SELECT ?patient (MAX(?hba1c) AS ?max_hba1c) (COUNT(DISTINCT ?obs) AS ?high_results)
+WHERE {
+  ?cond a fhir:Condition ;
+        fhir:Condition.code/fhir:CodeableConcept.coding ?cc ;
+        fhir:Condition.subject/fhir:Reference.reference/fhir:value ?pref .
+  ?cc fhir:Coding.system/fhir:value "http://snomed.info/sct"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+      fhir:Coding.code/fhir:value "44054006" .
+  ?obs a fhir:Observation ;
+       fhir:Observation.code/fhir:CodeableConcept.coding ?oc ;
+       fhir:Observation.subject/fhir:Reference.reference/fhir:value ?pref ;
+       fhir:Observation.valueQuantity/fhir:Quantity.value/fhir:value ?hba1c .
+  ?oc fhir:Coding.system/fhir:value "http://loinc.org"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+      fhir:Coding.code/fhir:value "4548-4" .
+  FILTER(?hba1c > 7)
+  BIND(IRI(CONCAT("https://frl.example.org/fhir/", ?pref)) AS ?patient)
+}
+GROUP BY ?patient
+ORDER BY ?patient

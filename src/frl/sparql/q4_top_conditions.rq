@@ -1,0 +1,13 @@
+# Most common SNOMED CT conditions by number of distinct patients.
+PREFIX fhir: <http://hl7.org/fhir/>
+SELECT ?code ?display (COUNT(DISTINCT ?pref) AS ?patients)
+WHERE {
+  ?cond a fhir:Condition ;
+        fhir:Condition.subject/fhir:Reference.reference/fhir:value ?pref ;
+        fhir:Condition.code/fhir:CodeableConcept.coding ?cc .
+  ?cc fhir:Coding.code/fhir:value ?code .
+  OPTIONAL { ?cc fhir:Coding.display/fhir:value ?display }
+}
+GROUP BY ?code ?display
+ORDER BY DESC(?patients) ?code
+LIMIT 20

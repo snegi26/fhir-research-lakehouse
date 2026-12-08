@@ -1,101 +1,135 @@
 {
+  "deid": {
+    "audit_log": "/home/user/synthea/data/lakehouse/restricted/audit/extract_audit.jsonl",
+    "k": {
+      "cells_suppressed": {
+        "age_band": 14,
+        "region": 14,
+        "sex": 0
+      },
+      "classes_after": 44,
+      "classes_before": 48,
+      "k_after": 5,
+      "k_before": 2,
+      "patients_in": 1133,
+      "patients_released": 1133,
+      "quasi_identifiers": [
+        "age_band",
+        "sex",
+        "region"
+      ],
+      "rows_removed": 0,
+      "run_id": "20261208T152716Z-697f39cb",
+      "threshold": 5
+    },
+    "tables": {
+      "research.condition": 42408,
+      "research.encounter": 65903,
+      "research.medication_request": 47435,
+      "research.observation_labs": 358045,
+      "research.observation_vitals": 167214,
+      "research.patient": 1133,
+      "research.procedure": 143424,
+      "research.readmission_cohort": 686
+    }
+  },
   "generation": {
     "bulk": {
       "ndjson": {
         "AllergyIntolerance.ndjson": {
-          "lines": 66,
-          "sha256": "4a522d1ea9eb5ade5bab61fe6b45080f43ab14bee9781150647fd2b3d228a0f4"
+          "lines": 1123,
+          "sha256": "5e2ca2e988ca6f5a7e79bd13ed2dc1e0d8c325ffaf66c877f36938b1a7a9acf5"
         },
         "CarePlan.ndjson": {
-          "lines": 159,
-          "sha256": "62e66e8e5c2f05754e540581c0f38b8c9d54784c58d27547f8342ff5cc4b76e1"
+          "lines": 3690,
+          "sha256": "657adb137f48d925cb0a07eafc4fd5d383816b3abb6f836ca38515417c2eaacb"
         },
         "CareTeam.ndjson": {
-          "lines": 159,
-          "sha256": "3f262e3a8c7825df71fb3739c00c4f7c824e6662afc3fa6068ae21501ef0567c"
+          "lines": 3690,
+          "sha256": "f9ca95f26f236a0e25f89e3c79598aa2a6225c7a485ab70fb251c82381bebebb"
         },
         "Condition.ndjson": {
-          "lines": 1743,
-          "sha256": "fb6866bb5973c1a3b008353584ccace2e68be81a6e0986bdf22d59c483e83439"
+          "lines": 42408,
+          "sha256": "74c3a9a6462b874833c020f000330e9cac23e686a6da65d1c049fa89faec6700"
         },
         "Device.ndjson": {
-          "lines": 73,
-          "sha256": "ff61b5cb74ea88cbd2f57e849a2f4faabe250359e53b180f7838cb19aec3a452"
+          "lines": 1693,
+          "sha256": "024ec44c517c20e3243c071c99f91d9063f63184359c2e85bdff01a4a8637077"
         },
         "DiagnosticReport.ndjson": {
-          "lines": 2024,
-          "sha256": "590290fe4fed0b37c5cea4a95ae3e122d6dee658d3d660b940383aba76d17820"
+          "lines": 63641,
+          "sha256": "fef1ebbb943218fcc530933426b7ccc431904ed9df489960fc438ce59ec91255"
         },
         "Encounter.ndjson": {
-          "lines": 2711,
-          "sha256": "b644955832f88017c36a416f994ddcaf58dfa6564e64fe8fa09a5ed022ead1ef"
+          "lines": 65903,
+          "sha256": "bcf2320e3d8c799ec700dd991f7bd052720c72c480614ea0802bc78da74684b1"
         },
         "Immunization.ndjson": {
-          "lines": 913,
-          "sha256": "d2ed02e99fd1e4150cf2aeb1c4213abbd4bf08bf6fa98284b4cd13fd880367cb"
+          "lines": 16328,
+          "sha256": "518aeb0eabba07fd994c6537c019ad47015f14de14bb5d58aa66465ccd587de0"
         },
         "Location.ndjson": {
           "lines": 1,
           "sha256": "e1df07a6ce5279fc3c65384afeab06964ef00819c42e54ab61bfb26dd6bd3c1a"
         },
         "MedicationAdministration.ndjson": {
-          "lines": 470,
-          "sha256": "73f091948009e59c65f0272d5cd347cd37f80158a449080ea785880d675ae3b6"
+          "lines": 14795,
+          "sha256": "3e844eda35cac9e59c461e7f2d1ab58a4dc5b09c5446d933d5d5d6b980cdba7c"
         },
         "MedicationRequest.ndjson": {
-          "lines": 1805,
-          "sha256": "9d4c5de79b780b22914fe503050cf9482861d697bda940b4db7539a1313f48d8"
+          "lines": 47435,
+          "sha256": "3f1326e989a369bd82ef204bd3b1181132f8eb6e56a9cda6572e53cbd393962d"
         },
         "Observation.ndjson": {
-          "lines": 18399,
-          "sha256": "54583fb34264650308bc6d10d726cc416e8fb048431c7996c2e517feb4a9f0f9"
+          "lines": 555654,
+          "sha256": "2d988adcdd6f2c1c41017826cd3edcd48f77c6ceaabc99e4fdef93f83fd4e37c"
         },
         "Organization.ndjson": {
-          "lines": 289,
-          "sha256": "5276098327be380a5d87f7c70e9a1756efd4201417a96191388e81bfd87a2c22"
+          "lines": 927,
+          "sha256": "4adf170c14ba86f19b960e7366c0e12e565b42060d21d4ecb25a1def7e41e3ff"
         },
         "Patient.ndjson": {
-          "lines": 55,
-          "sha256": "69cea263fa8cd40befa696326d38860f87bc242cfb21f0146aab47baceaed8f8"
+          "lines": 1133,
+          "sha256": "69d69c8ac0683fa58f9d2727f36d21238419c4f7d13693636dcfc9b96501920e"
         },
         "Practitioner.ndjson": {
-          "lines": 289,
-          "sha256": "3e68a0d8afd2d9d6258a0f569db6a79926ab23fa663c437e5bd0f38e173cba9d"
+          "lines": 927,
+          "sha256": "d62864e2b3d8a2d8ca727bd9c41b465a607906cb1cd350755224bfbfcc368db4"
         },
         "Procedure.ndjson": {
-          "lines": 5910,
-          "sha256": "4c0b4652ea4f7388d0d7773603de34995581c35df35145832c8d250410e88d5e"
+          "lines": 143424,
+          "sha256": "bf1c7e0507496d4ae3eb36b664d967ae6c50ed90dc2bff09bfd737e41b013118"
         }
       }
     },
     "bundles": {
-      "deceased_patients": 5,
+      "deceased_patients": 133,
       "hospital_bundles": [
-        "hospitalInformation1796741935384.json"
+        "hospitalInformation1796742453902.json"
       ],
-      "patient_bundles": 55,
-      "patient_bundles_sha256": "e40ea974a8d741a508e5c0ca66761156221b94bac1a5ec2183daba0e8b48592f",
+      "patient_bundles": 1133,
+      "patient_bundles_sha256": "3d6d518d3568b04f641137cb99039f9a5a5894f2713437b36cf5fd673fc3f4fc",
       "practitioner_bundles": [
-        "practitionerInformation1796741935384.json"
+        "practitionerInformation1796742453902.json"
       ],
       "provider_bundle_sha256": {
-        "hospitalInformation1796741935384.json": "546c81086f670b492f74beecf458f5eba4e538a172e39effce27d548ae882b7d",
-        "practitionerInformation1796741935384.json": "332b1e56f0997612379f3a16185a9a89eef3b1d808b9fad7e3e12d028057fd0e"
+        "hospitalInformation1796742453902.json": "fe53dbd79f5f6f9f18044c8e5afecaee50b398bd16ddca775986f3b261e55edd",
+        "practitionerInformation1796742453902.json": "eb71d4ea51963abb03a9955b1eebe0c6fe529cd6d5c7e4518a4e997eae8b5d5f"
       },
       "resource_counts": {
-        "AllergyIntolerance": 66,
-        "CarePlan": 159,
-        "CareTeam": 159,
-        "Condition": 1743,
-        "Device": 73,
-        "DiagnosticReport": 2024,
-        "Encounter": 2711,
-        "Immunization": 913,
-        "MedicationAdministration": 470,
-        "MedicationRequest": 1805,
-        "Observation": 18399,
-        "Patient": 55,
-        "Procedure": 5910
+        "AllergyIntolerance": 1123,
+        "CarePlan": 3690,
+        "CareTeam": 3690,
+        "Condition": 42408,
+        "Device": 1693,
+        "DiagnosticReport": 63641,
+        "Encounter": 65903,
+        "Immunization": 16328,
+        "MedicationAdministration": 14795,
+        "MedicationRequest": 47435,
+        "Observation": 555654,
+        "Patient": 1133,
+        "Procedure": 143424
       }
     },
     "clinician_seed": 42,
@@ -115,11 +149,11 @@
       "state": "Ontario",
       "used": "ca"
     },
-    "population": 50,
+    "population": 1000,
     "records": {
-      "alive": 50,
-      "dead": 5,
-      "total": 55
+      "alive": 1000,
+      "dead": 133,
+      "total": 1133
     },
     "reference_date": "20260101",
     "seed": 42,
@@ -127,11 +161,47 @@
     "synthea_version": "4.0.0"
   },
   "load": {
-    "bundles": 57,
-    "load_seconds_this_run": 33.7,
+    "bundles": 1135,
+    "load_seconds_this_run": 901.2,
     "mismatched_types": 0,
-    "resources_expected": 34746,
-    "resources_on_server": 34746,
+    "resources_expected": 962772,
+    "resources_on_server": 962772,
     "server": "http://localhost:8080/fhir"
+  },
+  "transform": {
+    "dq": {
+      "blocking_failures": [],
+      "passed": 69,
+      "rules": 69,
+      "warnings": []
+    },
+    "tables": {
+      "bronze.allergyintolerance": 1123,
+      "bronze.careplan": 3690,
+      "bronze.careteam": 3690,
+      "bronze.condition": 42408,
+      "bronze.device": 1693,
+      "bronze.diagnosticreport": 63641,
+      "bronze.encounter": 65903,
+      "bronze.immunization": 16328,
+      "bronze.location": 1,
+      "bronze.medicationadministration": 14795,
+      "bronze.medicationrequest": 47435,
+      "bronze.observation": 555654,
+      "bronze.organization": 927,
+      "bronze.patient": 1133,
+      "bronze.practitioner": 927,
+      "bronze.procedure": 143424,
+      "gold.encounter_episode": 1614,
+      "gold.readmission_cohort": 686,
+      "gold.ref_charlson_snomed": 43,
+      "silver.condition_v": 42408,
+      "silver.encounter_v": 65903,
+      "silver.medication_request_v": 47435,
+      "silver.observation_labs_v": 358045,
+      "silver.observation_vitals_v": 167214,
+      "silver.patient_v": 1133,
+      "silver.procedure_v": 143424
+    }
   }
 }

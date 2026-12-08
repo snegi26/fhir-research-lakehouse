@@ -2,7 +2,7 @@
   "resourceType": "ViewDefinition",
   "name": "medication_request_v",
   "title": "medication_request_v",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "active",
   "description": "Medication orders with RxNorm code and authored date.",
   "resource": "MedicationRequest",
@@ -62,6 +62,12 @@
           "path": "authoredOn",
           "type": "dateTime",
           "description": "Date the order was written"
+        },
+        {
+          "name": "reason_condition_id",
+          "path": "reasonReference.getReferenceKey(Condition).first()",
+          "type": "string",
+          "description": "Reference key of the Condition the medication was prescribed for, if recorded"
         }
       ]
     }

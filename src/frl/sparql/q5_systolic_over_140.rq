@@ -1,0 +1,15 @@
+# Patients with at least one systolic blood pressure (LOINC 8480-6 component of panel 85354-9) above 140 mm[Hg].
+PREFIX fhir: <http://hl7.org/fhir/>
+SELECT ?patient (COUNT(DISTINCT ?obs) AS ?high_readings) (MAX(?systolic) AS ?max_systolic)
+WHERE {
+  ?obs a fhir:Observation ;
+       fhir:Observation.code/fhir:CodeableConcept.coding/fhir:Coding.code/fhir:value "85354-9" ;
+       fhir:Observation.subject/fhir:Reference.reference/fhir:value ?pref ;
+       fhir:Observation.component ?comp .
+  ?comp fhir:Observation.component.code/fhir:CodeableConcept.coding/fhir:Coding.code/fhir:value "8480-6" ;
+        fhir:Observation.component.valueQuantity/fhir:Quantity.value/fhir:value ?systolic .
+  FILTER(?systolic > 140)
+  BIND(IRI(CONCAT("https://frl.example.org/fhir/", ?pref)) AS ?patient)
+}
+GROUP BY ?patient
+ORDER BY ?patient

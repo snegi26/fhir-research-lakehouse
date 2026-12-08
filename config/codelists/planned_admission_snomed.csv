@@ -1,0 +1,6 @@
+snomed_code,display,rationale
+56876005,Drug rehabilitation and detoxification (regime/therapy),CMS planned readmission algorithm: rehabilitation is always planned
+305432006,Admission to surgical transplant department (procedure),CMS planned readmission algorithm: transplant is always planned
+308251003,Admission to clinical oncology department (procedure),CMS planned readmission algorithm: maintenance chemotherapy is always planned
+183495009,Non-urgent orthopedic admission (procedure),Encounter type states the admission is non-urgent (elective)
+185389009,Follow-up visit (procedure),Scheduled follow-up admission

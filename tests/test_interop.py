@@ -22,11 +22,7 @@ pytestmark = pytest.mark.server
 def _bundle_resources(bundles_dir: Path, rtype: str) -> list[dict[str, object]]:
     out = []
     for path in sorted(bundles_dir.glob("*_*.json")):
-        out += [
-            e["resource"]
-            for e in json.loads(path.read_text())["entry"]
-            if e["resource"]["resourceType"] == rtype
-        ]
+        out += [e["resource"] for e in json.loads(path.read_text())["entry"] if e["resource"]["resourceType"] == rtype]
     return out
 
 
@@ -64,9 +60,7 @@ def test_search_observation_by_loinc_with_include_subject(fhir: httpx.Client) ->
     assert modes["match"] > 0
     assert modes["include"] > 0
     included = {f"Patient/{e['resource']['id']}" for e in bundle["entry"] if e["search"]["mode"] == "include"}
-    subjects = {
-        e["resource"]["subject"]["reference"] for e in bundle["entry"] if e["search"]["mode"] == "match"
-    }
+    subjects = {e["resource"]["subject"]["reference"] for e in bundle["entry"] if e["search"]["mode"] == "match"}
     assert subjects <= included
 
 

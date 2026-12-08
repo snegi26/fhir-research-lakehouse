@@ -116,9 +116,7 @@ async def wait_for_server(client: httpx.AsyncClient, attempts: int = 90, delay: 
     raise LoadError("FHIR server did not answer /metadata")
 
 
-async def post_bundle(
-    client: httpx.AsyncClient, bundle: BundleFile, max_retries: int
-) -> tuple[httpx.Response, int]:
+async def post_bundle(client: httpx.AsyncClient, bundle: BundleFile, max_retries: int) -> tuple[httpx.Response, int]:
     """POST a transaction bundle, retrying on 429/5xx and transport errors with jittered backoff."""
     body = bundle.path.read_bytes()
     attempt = 0
@@ -138,9 +136,7 @@ async def post_bundle(
         await asyncio.sleep(delay)
 
 
-async def _load_one(
-    client: httpx.AsyncClient, bundle: BundleFile, state: LoadState, settings: Settings
-) -> None:
+async def _load_one(client: httpx.AsyncClient, bundle: BundleFile, state: LoadState, settings: Settings) -> None:
     log = get_logger(file=bundle.name, kind=bundle.kind)
     digest = sha256_file(bundle.path)
     if state.is_loaded(bundle, digest):
@@ -225,9 +221,7 @@ def write_reconciliation(path: Path, expected: dict[str, int], actual: dict[str,
         for rtype in sorted(expected):
             diff = actual.get(rtype, 0) - expected[rtype]
             mismatches += diff != 0
-            writer.writerow(
-                [rtype, expected[rtype], actual.get(rtype, 0), diff, "ok" if diff == 0 else "MISMATCH"]
-            )
+            writer.writerow([rtype, expected[rtype], actual.get(rtype, 0), diff, "ok" if diff == 0 else "MISMATCH"])
     return mismatches
 
 

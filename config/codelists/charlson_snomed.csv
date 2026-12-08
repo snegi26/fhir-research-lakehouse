@@ -1,0 +1,44 @@
+category,weight,snomed_code,display
+myocardial_infarction,1,22298006,Myocardial infarction
+myocardial_infarction,1,401303003,Acute ST segment elevation myocardial infarction
+myocardial_infarction,1,401314000,Acute non-ST segment elevation myocardial infarction
+myocardial_infarction,1,399211009,History of myocardial infarction
+congestive_heart_failure,1,88805009,Chronic congestive heart failure
+congestive_heart_failure,1,84114007,Heart failure
+cerebrovascular_disease,1,230690007,Cerebrovascular accident
+dementia,1,26929004,Alzheimer's disease
+dementia,1,230265002,Familial Alzheimer's disease of early onset
+chronic_pulmonary_disease,1,13645005,Chronic obstructive lung disease
+chronic_pulmonary_disease,1,185086009,Chronic obstructive bronchitis
+chronic_pulmonary_disease,1,87433001,Pulmonary emphysema
+chronic_pulmonary_disease,1,195967001,Asthma
+chronic_pulmonary_disease,1,233678006,Childhood asthma
+rheumatic_disease,1,69896004,Rheumatoid arthritis
+diabetes_uncomplicated,1,44054006,Diabetes mellitus type 2
+diabetes_with_complications,2,368581000119106,Neuropathy due to type 2 diabetes mellitus
+diabetes_with_complications,2,1551000119108,Nonproliferative diabetic retinopathy due to type 2 diabetes mellitus
+diabetes_with_complications,2,1501000119109,Proliferative diabetic retinopathy due to type II diabetes mellitus
+diabetes_with_complications,2,97331000119101,Macular edema and retinopathy due to type 2 diabetes mellitus
+diabetes_with_complications,2,127013003,Disorder of kidney due to diabetes mellitus
+diabetes_with_complications,2,90781000119102,Microalbuminuria due to type 2 diabetes mellitus
+diabetes_with_complications,2,157141000119108,Proteinuria due to type 2 diabetes mellitus
+renal_disease,2,431855005,Chronic kidney disease stage 1
+renal_disease,2,431856006,Chronic kidney disease stage 2
+renal_disease,2,433144002,Chronic kidney disease stage 3
+renal_disease,2,431857002,Chronic kidney disease stage 4
+renal_disease,2,46177005,End-stage renal disease
+malignancy,2,254637007,Non-small cell lung cancer
+malignancy,2,424132000,Non-small cell carcinoma of lung TNM stage 1
+malignancy,2,425048006,Non-small cell carcinoma of lung TNM stage 2
+malignancy,2,254632001,Small cell carcinoma of lung
+malignancy,2,67811000119102,Primary small cell malignant neoplasm of lung TNM stage 1
+malignancy,2,363406005,Malignant neoplasm of colon
+malignancy,2,93761005,Primary malignant neoplasm of colon
+malignancy,2,109838007,Overlapping malignant neoplasm of colon
+malignancy,2,254837009,Malignant neoplasm of breast
+malignancy,2,126906006,Neoplasm of prostate
+malignancy,2,92691004,Carcinoma in situ of prostate
+malignancy,2,91861009,Acute myeloid leukemia
+metastatic_solid_tumour,6,94260004,Secondary malignant neoplasm of colon
+aids_hiv,6,86406008,Human immunodeficiency virus infection
+aids_hiv,6,62479008,Acquired immune deficiency syndrome

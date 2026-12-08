@@ -41,7 +41,7 @@ load: up ## M2: load bundles into HAPI (ordered, resumable), reconcile counts, r
 	$(FRL) load
 	$(RUN) pytest -m server -q
 
-bulk-export: ## Optional: Bulk Data $$export from HAPI to data/raw/hapi_export
+bulk-export: ## Optional: FHIR Bulk Data export from HAPI to data/raw/hapi_export
 	$(FRL) bulk-export
 
 transform: ## M3: Pathling -> bronze/silver/gold Delta, DQ report, data dictionary, lineage

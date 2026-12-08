@@ -1,0 +1,11 @@
+# Encounters per patient by encounter class (v3 ActCode: AMB, EMER, IMP, ...).
+PREFIX fhir: <http://hl7.org/fhir/>
+SELECT ?patient ?class (COUNT(?enc) AS ?encounters)
+WHERE {
+  ?enc a fhir:Encounter ;
+       fhir:Encounter.class/fhir:Coding.code/fhir:value ?class ;
+       fhir:Encounter.subject/fhir:Reference.reference/fhir:value ?pref .
+  BIND(IRI(CONCAT("https://frl.example.org/fhir/", ?pref)) AS ?patient)
+}
+GROUP BY ?patient ?class
+ORDER BY ?patient ?class

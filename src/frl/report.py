@@ -103,7 +103,7 @@ warnings: {{ dq.summary.warnings | length }}.</p>
 {% else %}<p class="muted">Not run.</p>{% endif %}
 
 <h2>30-day readmission model</h2>
-{% if ml %}
+{% if ml and ml.models %}
 <p>{{ ml.split.method }}. Test: {{ ml.split.test_episodes }} episodes ({{ ml.split.test_positives }} readmissions);
 train: {{ ml.split.train_episodes }} episodes ({{ ml.split.train_positives }} readmissions).
 Threshold: {{ ml.threshold_rule }}.</p>
@@ -116,6 +116,7 @@ Threshold: {{ ml.threshold_rule }}.</p>
 {% for attr, rows in ml.models.hist_gradient_boosting.subgroups.items() %}{% for r in rows %}<tr><td>{{ attr }}</td><td>{{ r.group }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.positives }}</td><td class="num">{{ fmt(r.auroc) }}</td><td class="num">{{ '%.3f' % r.observed_rate }}</td><td class="num">{{ '%.3f' % r.mean_predicted }}</td></tr>{% endfor %}{% endfor %}
 </table>
 <p class="muted">Subgroups with few readmissions have unstable AUROC; blank means only one class was present.</p>
+{% elif ml %}<p class="bad">Not evaluated: {{ ml.reason }} (train {{ ml.split.train_episodes }} episodes / {{ ml.split.train_positives }} readmissions; test {{ ml.split.test_episodes }} / {{ ml.split.test_positives }}).</p>
 {% else %}<p class="muted">Not run.</p>{% endif %}
 </main></body></html>
 """
@@ -157,7 +158,7 @@ def readme_results(sparql: dict[str, Any] | None, ml: dict[str, Any] | None, man
         ]
         for row in q1["sample"][:5]:
             lines.append(f"| `{row['patient'].rsplit('/', 1)[-1]}` | {row['max_hba1c']} | {row['high_results']} |")
-    if ml:
+    if ml and ml.get("models"):
         split = ml["split"]
         lines += [
             "",

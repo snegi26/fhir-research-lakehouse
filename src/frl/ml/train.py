@@ -132,6 +132,8 @@ def bootstrap_auc_ci(y: np.ndarray, p: np.ndarray, seed: int) -> tuple[float, fl
         idx = rng.integers(0, len(y), len(y))
         if y[idx].min() != y[idx].max():
             scores.append(roc_auc_score(y[idx], p[idx]))
+    if not scores:
+        return float("nan"), float("nan")
     lo, hi = np.percentile(scores, [2.5, 97.5])
     return float(lo), float(hi)
 
@@ -284,6 +286,31 @@ def run_ml(settings: Settings) -> dict[str, Any]:
         cutoff=str(split.cutoff),
     )
 
+    split_summary = {
+        "method": "temporal holdout on discharge date + patient-disjoint",
+        "test_fraction": settings.ml.test_fraction,
+        "cutoff_discharge_ts_shifted": str(split.cutoff),
+        "train_episodes": len(y_train),
+        "train_positives": int(y_train.sum()),
+        "test_episodes": len(y_test),
+        "test_positives": int(y_test.sum()),
+        "train_episodes_dropped_patient_overlap": split.dropped_train_episodes,
+        "train_patients": int(split.train["patient_id"].nunique()),
+        "test_patients": int(split.test["patient_id"].nunique()),
+    }
+    if len(set(y_train)) < 2 or len(set(y_test)) < 2:
+        # Small samples (for example the 50-patient CI run) can lack readmissions in one split.
+        skipped: dict[str, Any] = {
+            "run_id": run_id(),
+            "status": "insufficient_data",
+            "split": split_summary,
+            "reason": "training or test split has only one outcome class; increase the population",
+        }
+        write_json(settings.path("reports") / "ml_eval.json", skipped)
+        update_manifest("ml", {"status": "insufficient_data", "split": split_summary})
+        log.warning("ml.insufficient_data", **split_summary)
+        return skipped
+
     fitted: dict[str, Any] = build_models(seed)
     fitted["lace_index"] = lace_model()
     preds: dict[str, np.ndarray] = {}
@@ -309,18 +336,8 @@ def run_ml(settings: Settings) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "run_id": run_id(),
         "data": "research.readmission_cohort (de-identified, synthetic)",
-        "split": {
-            "method": "temporal holdout on discharge date + patient-disjoint",
-            "test_fraction": settings.ml.test_fraction,
-            "cutoff_discharge_ts_shifted": str(split.cutoff),
-            "train_episodes": len(y_train),
-            "train_positives": int(y_train.sum()),
-            "test_episodes": len(y_test),
-            "test_positives": int(y_test.sum()),
-            "train_episodes_dropped_patient_overlap": split.dropped_train_episodes,
-            "train_patients": int(split.train["patient_id"].nunique()),
-            "test_patients": int(split.test["patient_id"].nunique()),
-        },
+        "status": "ok",
+        "split": split_summary,
         "features": FEATURES,
         "threshold_rule": "top decile of predicted risk on the training set",
         "lace": "computed from available fields: L=los_days, A=EMER encounter <=24 h before admission, "

@@ -51,7 +51,7 @@ deid: ## M4: de-identified research zone, k-anonymity report, extract audit log
 	$(FRL) deid
 
 rdf-cli:
-	cd src/frl/rdf_export && mvn -q -B -o package -DskipTests 2>/dev/null || (cd src/frl/rdf_export && mvn -q -B package -DskipTests)
+	mvn -q -B -f src/frl/rdf_export/pom.xml -o package -DskipTests 2>/dev/null || mvn -q -B -f src/frl/rdf_export/pom.xml package -DskipTests
 
 rdf: ## M5: research subset -> FHIR JSON -> Turtle (HAPI RDF parser) -> SPARQL
 	@test -f src/frl/rdf_export/target/fhir-rdf-export.jar || $(MAKE) rdf-cli

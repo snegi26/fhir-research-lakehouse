@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
+from frl import generate
 from frl.config import load_settings
 from frl.deid import (
     SUPPRESSED,
@@ -113,3 +115,22 @@ def test_views_parse_and_minimize() -> None:
             assert {"system", "code"} <= set(names) or {"type_system", "type_code"} <= set(names)
     vitals = views["observation_vitals_v"]
     assert any("component" in c.path for c in vitals.columns)
+
+
+def test_synthea_command_pins_dates_and_threads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reproducibility needs seeds, -r and -e pinned to the reference date, and one thread (ADR 0002)."""
+    captured: list[list[str]] = []
+
+    def fake_run(cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        captured.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="Records: total=3, alive=2, dead=1", stderr="")
+
+    monkeypatch.setattr(generate.subprocess, "run", fake_run)
+    settings = load_settings()
+    run = generate.run_synthea(settings, tmp_path, bulk=True, location="ca")
+    cmd = captured[0]
+    ref = settings.synthea.reference_date
+    assert run == generate.SyntheaRun(3, 2, 1)
+    assert cmd[cmd.index("-r") + 1] == ref and cmd[cmd.index("-e") + 1] == ref
+    assert cmd[cmd.index("-s") + 1] == str(settings.synthea.seed)
+    assert "--generate.thread_pool_size=1" in cmd

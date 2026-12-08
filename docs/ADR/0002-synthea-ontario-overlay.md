@@ -19,14 +19,17 @@ demographics if it fails on the pinned Synthea release, and no more than one att
 - This worked first time with Synthea 4.0.0, so no patching and no fallback was needed. The fallback
   code path (US demographics, Massachusetts) remains and records `location.fallback` and the reason in
   `data/manifest.json`.
-- Determinism: `-s` (seed), `-cs` (clinician seed) **and** `-r` (reference date, `20260101`). Without
-  `-r` Synthea uses today's date, so ages and dates change from one day to the next.
+- Determinism: `-s` (seed), `-cs` (clinician seed), `-r` (reference date, `20260101`) **and** `-e` (end
+  date, set to the same value). Without `-r` Synthea uses today's date for ages. Without `-e` the
+  simulation runs up to the wall clock, so each run adds whatever happened between the reference date
+  and the moment it ran, and encounters still open at that moment get the wall-clock time as their end.
 - Two runs with identical settings: transaction bundles (`data/raw/bundles`) and bulk NDJSON
   (`data/raw/bulk`). M1 fails if their patient id sets differ.
-- Single-threaded generation (`synthea.threads: 1`). With 4 threads, repeated 1,000-patient runs with the
-  same seeds differed by a few dozen clinical resources (shared state across worker threads); with 1
-  thread two runs were byte-identical. The bundle and bulk exports run as two concurrent processes
-  to recover the wall-clock time.
+- Single-threaded generation (`synthea.threads: 1`). With 4 threads, two runs with the same seeds and
+  dates had the same resources but in a different line order, and one CarePlan listed its activities in
+  a different order. With 1 thread the files are byte-identical. The bundle and bulk exports run as two
+  concurrent processes to recover the wall-clock time. The manifest's file hashes are the check: two
+  runs of `make generate` must produce the same `sha256` values.
 
 ## Consequences
 

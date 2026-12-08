@@ -155,6 +155,8 @@ def run_synthea(settings: Settings, out_dir: Path, *, bulk: bool, location: str)
         str(s.clinician_seed),
         "-r",
         s.reference_date,
+        "-e",  # end the simulation on the reference date too; by default it runs to the wall clock
+        s.reference_date,
         f"--exporter.baseDirectory={out_dir}/",
         f"--exporter.fhir.bulk_data={'true' if bulk else 'false'}",
         f"--exporter.fhir.transaction_bundle={'false' if bulk else 'true'}",
@@ -282,6 +284,7 @@ def generate(settings: Settings) -> dict[str, Any]:
         "seed": settings.synthea.seed,
         "clinician_seed": settings.synthea.clinician_seed,
         "reference_date": settings.synthea.reference_date,
+        "end_date": settings.synthea.reference_date,
         "population": settings.synthea.population,
         "location": {
             "requested": settings.synthea.location,

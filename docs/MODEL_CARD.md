@@ -67,26 +67,26 @@ used, because they describe the end of the simulation.
   with a one-variable logistic fit on the training set.
 
 <!-- metrics:start -->
-Run `20261208T153903Z-a354bf43`. Test set: 137 index episodes (9 readmissions) from 108 patients; training set: 446 episodes (49 readmissions) from 226 patients. 103 earlier episodes of test patients were dropped from training to keep the split patient-disjoint.
+Run `20261208T163723Z-make`. Test set: 137 index episodes (11 readmissions) from 102 patients; training set: 456 episodes (50 readmissions) from 232 patients. 93 earlier episodes of test patients were dropped from training to keep the split patient-disjoint.
 
 | Model | AUROC (95% bootstrap CI) | AUPRC | Brier | Sensitivity | Specificity | PPV |
 |---|---|---|---|---|---|---|
-| logistic_regression | 0.832 (0.675-0.936) | 0.244 | 0.056 | 0.111 | 0.969 | 0.200 |
-| hist_gradient_boosting | 0.803 (0.570-0.941) | 0.259 | 0.058 | 0.000 | 0.984 | 0.000 |
-| lace_index | 0.676 (0.462-0.837) | 0.122 | 0.064 | 0.222 | 0.820 | 0.080 |
+| logistic_regression | 0.804 (0.674-0.911) | 0.243 | 0.068 | 0.091 | 0.968 | 0.200 |
+| hist_gradient_boosting | 0.771 (0.612-0.908) | 0.240 | 0.073 | 0.000 | 0.984 | 0.000 |
+| lace_index | 0.701 (0.520-0.838) | 0.149 | 0.074 | 0.364 | 0.810 | 0.143 |
 
-Threshold: top decile of predicted risk on the training set. Prevalence in test: 0.066.
+Threshold: top decile of predicted risk on the training set. Prevalence in test: 0.080.
 
 Subgroups (gradient boosting, test set):
 
 | Attribute | Group | n | Readmissions | AUROC | Observed rate | Mean predicted |
 |---|---|---|---|---|---|---|
-| sex | female | 63 | 3 | 0.594 | 0.048 | 0.012 |
-| sex | male | 74 | 6 | 0.902 | 0.081 | 0.051 |
-| age_band | 18-39 | 15 | 0 | n/a | 0.000 | 0.003 |
-| age_band | 40-64 | 76 | 8 | 0.781 | 0.105 | 0.046 |
-| age_band | 65-79 | 30 | 1 | 0.724 | 0.033 | 0.027 |
-| age_band | 80+ | 16 | 0 | n/a | 0.000 | 0.009 |
+| sex | female | 59 | 3 | 0.560 | 0.051 | 0.015 |
+| sex | male | 78 | 8 | 0.821 | 0.103 | 0.051 |
+| age_band | 18-39 | 16 | 0 | n/a | 0.000 | 0.003 |
+| age_band | 40-64 | 79 | 10 | 0.736 | 0.127 | 0.050 |
+| age_band | 65-79 | 26 | 1 | 0.760 | 0.038 | 0.024 |
+| age_band | 80+ | 16 | 0 | n/a | 0.000 | 0.016 |
 <!-- metrics:end -->
 
 ## Limitations

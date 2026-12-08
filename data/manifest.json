@@ -19,17 +19,17 @@
         "region"
       ],
       "rows_removed": 0,
-      "run_id": "20261208T152716Z-697f39cb",
+      "run_id": "20261208T163443Z-make",
       "threshold": 5
     },
     "tables": {
-      "research.condition": 42408,
-      "research.encounter": 65903,
-      "research.medication_request": 47435,
-      "research.observation_labs": 358045,
-      "research.observation_vitals": 167214,
+      "research.condition": 42409,
+      "research.encounter": 65904,
+      "research.medication_request": 47436,
+      "research.observation_labs": 358060,
+      "research.observation_vitals": 167204,
       "research.patient": 1133,
-      "research.procedure": 143424,
+      "research.procedure": 143432,
       "research.readmission_cohort": 686
     }
   },
@@ -171,45 +171,45 @@
   "ml": {
     "models": {
       "hist_gradient_boosting": {
-        "auprc": 0.25930129584790595,
-        "auroc": 0.802951388888889,
-        "brier": 0.05793565904466069
+        "auprc": 0.24002000467303236,
+        "auroc": 0.7705627705627706,
+        "brier": 0.07328374392482438
       },
       "lace_index": {
-        "auprc": 0.12208119383531678,
-        "auroc": 0.6762152777777778,
-        "brier": 0.06414174357357497
+        "auprc": 0.14914978112469449,
+        "auroc": 0.700937950937951,
+        "brier": 0.07376173338656945
       },
       "logistic_regression": {
-        "auprc": 0.24409652474168603,
-        "auroc": 0.8315972222222222,
-        "brier": 0.05555500966040977
+        "auprc": 0.24299675329521428,
+        "auroc": 0.8037518037518038,
+        "brier": 0.06804247113844791
       }
     },
     "split": {
-      "cutoff_discharge_ts_shifted": "2023-10-27 22:11:49",
+      "cutoff_discharge_ts_shifted": "2023-12-26 04:53:56",
       "method": "temporal holdout on discharge date + patient-disjoint",
       "test_episodes": 137,
       "test_fraction": 0.2,
-      "test_patients": 108,
-      "test_positives": 9,
-      "train_episodes": 446,
-      "train_episodes_dropped_patient_overlap": 103,
-      "train_patients": 226,
-      "train_positives": 49
+      "test_patients": 102,
+      "test_positives": 11,
+      "train_episodes": 456,
+      "train_episodes_dropped_patient_overlap": 93,
+      "train_patients": 232,
+      "train_positives": 50
     }
   },
   "rdf": {
     "patients": 50,
     "queries": {
-      "q1_diabetes_hba1c_over_7": 16,
-      "q2_encounters_by_class": 169,
-      "q3_medication_for_condition": 40,
+      "q1_diabetes_hba1c_over_7": 14,
+      "q2_encounters_by_class": 167,
+      "q3_medication_for_condition": 43,
       "q4_top_conditions": 20,
       "q5_systolic_over_140": 16
     },
-    "resources": 86449,
-    "triples": 4088257
+    "resources": 99833,
+    "triples": 4726875
   },
   "transform": {
     "dq": {
@@ -222,29 +222,29 @@
       "bronze.allergyintolerance": 1123,
       "bronze.careplan": 3690,
       "bronze.careteam": 3690,
-      "bronze.condition": 42408,
+      "bronze.condition": 42409,
       "bronze.device": 1693,
-      "bronze.diagnosticreport": 63641,
-      "bronze.encounter": 65903,
-      "bronze.immunization": 16328,
+      "bronze.diagnosticreport": 63645,
+      "bronze.encounter": 65904,
+      "bronze.immunization": 16327,
       "bronze.location": 1,
       "bronze.medicationadministration": 14795,
-      "bronze.medicationrequest": 47435,
-      "bronze.observation": 555654,
+      "bronze.medicationrequest": 47436,
+      "bronze.observation": 555666,
       "bronze.organization": 927,
       "bronze.patient": 1133,
       "bronze.practitioner": 927,
-      "bronze.procedure": 143424,
+      "bronze.procedure": 143432,
       "gold.encounter_episode": 1614,
       "gold.readmission_cohort": 686,
       "gold.ref_charlson_snomed": 43,
-      "silver.condition_v": 42408,
-      "silver.encounter_v": 65903,
-      "silver.medication_request_v": 47435,
-      "silver.observation_labs_v": 358045,
-      "silver.observation_vitals_v": 167214,
+      "silver.condition_v": 42409,
+      "silver.encounter_v": 65904,
+      "silver.medication_request_v": 47436,
+      "silver.observation_labs_v": 358060,
+      "silver.observation_vitals_v": 167204,
       "silver.patient_v": 1133,
-      "silver.procedure_v": 143424
+      "silver.procedure_v": 143432
     }
   }
 }

@@ -38,35 +38,35 @@
       "ndjson": {
         "AllergyIntolerance.ndjson": {
           "lines": 1123,
-          "sha256": "c23888c5b4df95c6c3f66e63f8c9706e790fbe241779de670d642e50ae07577b"
+          "sha256": "99b402b8681102f7624c4cce3927349a7bc13bef3e3d8543b0a33b63c682629c"
         },
         "CarePlan.ndjson": {
           "lines": 3690,
-          "sha256": "d04b341b40e396e198602096f084199bec155720cc0f1be3a021e1d99eeb89c9"
+          "sha256": "da1044ab4f3fa9a1f95f7cfa647e7d8ea330f0a2cc8d35c75fbe8bfb43e8b21f"
         },
         "CareTeam.ndjson": {
           "lines": 3690,
-          "sha256": "c3100a67cac626a1df86f32c5e41350dd4989915f33d0d1e53fd1e0784b08ce4"
+          "sha256": "af806a634d7be75d8f5d92023e6b25b53012d425cadccb7421c91c9b6a65e160"
         },
         "Condition.ndjson": {
-          "lines": 42408,
-          "sha256": "e7a5051c0a929a52e6ba93ba7138da61b40e3e7321ccdab1959908c35e00ddac"
+          "lines": 42409,
+          "sha256": "8ac16003f3cbd934b6e1294a02928bbfb27ae13cec618e594b321f28b57a580f"
         },
         "Device.ndjson": {
           "lines": 1693,
-          "sha256": "91cfd08c53bff140b213d07434d4b1c152798706b7ea0c376f4fbfa448f1cbd8"
+          "sha256": "ede13ba2850f4f366916995451ee95d896f440900ef377ad3c9d50f3e8fbca96"
         },
         "DiagnosticReport.ndjson": {
-          "lines": 63640,
-          "sha256": "10da7eb1a1d5e44a347e5e8d866bc4c237e88275d2a4d6323f404c7313e599e0"
+          "lines": 63645,
+          "sha256": "0c31dd4647fd2964dd1739a7682e2757611c74c91a1199c6cad584b242696dd8"
         },
         "Encounter.ndjson": {
-          "lines": 65903,
-          "sha256": "48a2e526b9bcbafbab1f45f6afd463f6a3422ab372a1dc3d204d9b5f4cb9c84a"
+          "lines": 65904,
+          "sha256": "f28958414e5802b053cec549328c7169fd3716c7090e5b0c9cfb14ae45ea12ec"
         },
         "Immunization.ndjson": {
           "lines": 16327,
-          "sha256": "a98fe17189f4ea89509ab3938d6e59291fb2a93864209104881b0c66574f4cd0"
+          "sha256": "f930ee4b977550a67c9c02481905a5284016a7d36d778df87619f38832f94f35"
         },
         "Location.ndjson": {
           "lines": 1,
@@ -74,62 +74,62 @@
         },
         "MedicationAdministration.ndjson": {
           "lines": 14795,
-          "sha256": "3f5b7fbf6d8f334bf41891104ecb779361de45bcff431b35af0d473cdfee72c8"
+          "sha256": "257ad5630b25b11e8ed4694e0366953f1b8f24804ce992758d635ac0838f5ea9"
         },
         "MedicationRequest.ndjson": {
-          "lines": 47433,
-          "sha256": "611f09405b92990a37ed6e1ebd67b3aca50221979ba3e064e1010e312163cd20"
+          "lines": 47436,
+          "sha256": "7ace39ea37106354b9eb65adb5495657395801eebefb34dc6c6343e0ce6eabbf"
         },
         "Observation.ndjson": {
-          "lines": 555634,
-          "sha256": "37116bf145d8e879a3ca4d05674d0eb87f30c2d336553b1e8e8d1c9294a0963a"
+          "lines": 555666,
+          "sha256": "fa277cf5ba144f44a26e578e62e7d42eb8d116a6d5cca37f0914d2be2974264d"
         },
         "Organization.ndjson": {
           "lines": 927,
-          "sha256": "ff577a87fa25237751d2380b2b7520c0c74dfb995844c3741651b7d7997ce345"
+          "sha256": "86eb878c625b0cfd57242990805a40a6b660e517ad0b2d0439d9f349e6877615"
         },
         "Patient.ndjson": {
           "lines": 1133,
-          "sha256": "f14f7d86aafc3684a278770493ceb4d84d6b43e74d428f390c45a8ba7b3fb10e"
+          "sha256": "4b9dee3f3c9b82ea76a18184330f9aee0b6419dfeac41ac96cad441f42bba5fc"
         },
         "Practitioner.ndjson": {
           "lines": 927,
-          "sha256": "cb2ee3f19c7177686d90cc4d8879e3e818f81e30f0d0c0e6139205d3df1f4827"
+          "sha256": "42191254bca906b58c4cb20543217fe3198d17cd42257fe002686ddff21c68e8"
         },
         "Procedure.ndjson": {
-          "lines": 143425,
-          "sha256": "fac1dad6af74a95ac66c533c519e3836a1cabb1d70a58a4c54ee65077560588e"
+          "lines": 143432,
+          "sha256": "1e0b0fccadc286ee609961f65e5a37ab42de85660d00607a2d2878d22285ae8b"
         }
       }
     },
     "bundles": {
       "deceased_patients": 133,
       "hospital_bundles": [
-        "hospitalInformation1796745373471.json"
+        "hospitalInformation1796746390969.json"
       ],
       "patient_bundles": 1133,
-      "patient_bundles_sha256": "74246e97653d6b0b0d8d27133387f4d5743d7be6dfb1024edd28a6886b926878",
+      "patient_bundles_sha256": "ff583e5b5f6aec64e821c93a8b0848697113ca1e04c9d686b177554765283bde",
       "practitioner_bundles": [
-        "practitionerInformation1796745373471.json"
+        "practitionerInformation1796746390969.json"
       ],
       "provider_bundle_sha256": {
-        "hospitalInformation1796745373471.json": "fe959651ce061e54bfe38b7f687531c5e94ecdc75525c4eb29aef3a09b37c651",
-        "practitionerInformation1796745373471.json": "b9b857a80f0e8192d1621c399ade23e386542c29b2d95572a604d5841769f7d7"
+        "hospitalInformation1796746390969.json": "cb83a835bfe2a5c8103dd402c968faaeef574aa2b8decba76e96deeedd96863a",
+        "practitionerInformation1796746390969.json": "9511fad325c00fb4bdff71fc8f169cf1fa39d58767f1265628f81c57e7f21256"
       },
       "resource_counts": {
         "AllergyIntolerance": 1123,
         "CarePlan": 3690,
         "CareTeam": 3690,
-        "Condition": 42408,
+        "Condition": 42409,
         "Device": 1693,
-        "DiagnosticReport": 63640,
-        "Encounter": 65903,
+        "DiagnosticReport": 63645,
+        "Encounter": 65904,
         "Immunization": 16327,
         "MedicationAdministration": 14795,
-        "MedicationRequest": 47433,
-        "Observation": 555634,
+        "MedicationRequest": 47436,
+        "Observation": 555666,
         "Patient": 1133,
-        "Procedure": 143425
+        "Procedure": 143432
       }
     },
     "clinician_seed": 42,
@@ -162,10 +162,10 @@
   },
   "load": {
     "bundles": 1135,
-    "load_seconds_this_run": 901.2,
+    "load_seconds_this_run": 683.3,
     "mismatched_types": 0,
-    "resources_expected": 962772,
-    "resources_on_server": 962772,
+    "resources_expected": 962798,
+    "resources_on_server": 962798,
     "server": "http://localhost:8080/fhir"
   },
   "ml": {

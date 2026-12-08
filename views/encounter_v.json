@@ -1,0 +1,93 @@
+{
+  "resourceType": "ViewDefinition",
+  "name": "encounter_v",
+  "title": "encounter_v",
+  "version": "1.0.0",
+  "status": "active",
+  "description": "Encounters with class, type, period, reason and discharge disposition.",
+  "resource": "Encounter",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()",
+          "type": "string",
+          "description": "Encounter logical id as a resource key ('Encounter/<id>')"
+        },
+        {
+          "name": "patient_id",
+          "path": "subject.getReferenceKey(Patient)",
+          "type": "string",
+          "description": "Reference key of the subject Patient"
+        },
+        {
+          "name": "status",
+          "path": "status",
+          "type": "code",
+          "description": "Encounter status"
+        },
+        {
+          "name": "class_code",
+          "path": "class.code",
+          "type": "code",
+          "description": "v3 ActCode encounter class (AMB, EMER, IMP, ...)"
+        },
+        {
+          "name": "type_system",
+          "path": "type.coding.first().system",
+          "type": "uri",
+          "description": "Coding system of the encounter type (SNOMED CT)"
+        },
+        {
+          "name": "type_code",
+          "path": "type.coding.first().code",
+          "type": "code",
+          "description": "Code of the encounter type (SNOMED CT)"
+        },
+        {
+          "name": "type_display",
+          "path": "type.coding.first().display",
+          "type": "string",
+          "description": "Display text of the encounter type (SNOMED CT)"
+        },
+        {
+          "name": "period_start",
+          "path": "period.start",
+          "type": "dateTime",
+          "description": "Encounter start"
+        },
+        {
+          "name": "period_end",
+          "path": "period.end",
+          "type": "dateTime",
+          "description": "Encounter end (discharge time for inpatient encounters)"
+        },
+        {
+          "name": "reason_system",
+          "path": "reasonCode.coding.first().system",
+          "type": "uri",
+          "description": "Coding system of the encounter reason (SNOMED CT)"
+        },
+        {
+          "name": "reason_code",
+          "path": "reasonCode.coding.first().code",
+          "type": "code",
+          "description": "Code of the encounter reason (SNOMED CT)"
+        },
+        {
+          "name": "discharge_disposition_code",
+          "path": "hospitalization.dischargeDisposition.coding.first().code",
+          "type": "code",
+          "description": "NUBC discharge disposition code"
+        },
+        {
+          "name": "service_provider_id",
+          "path": "serviceProvider.getReferenceKey(Organization)",
+          "type": "string",
+          "description": "Reference key of the providing Organization"
+        }
+      ]
+    }
+  ]
+}

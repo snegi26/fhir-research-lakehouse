@@ -1,0 +1,69 @@
+{
+  "resourceType": "ViewDefinition",
+  "name": "medication_request_v",
+  "title": "medication_request_v",
+  "version": "1.0.0",
+  "status": "active",
+  "description": "Medication orders with RxNorm code and authored date.",
+  "resource": "MedicationRequest",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()",
+          "type": "string",
+          "description": "MedicationRequest logical id as a resource key ('MedicationRequest/<id>')"
+        },
+        {
+          "name": "patient_id",
+          "path": "subject.getReferenceKey(Patient)",
+          "type": "string",
+          "description": "Reference key of the subject Patient"
+        },
+        {
+          "name": "encounter_id",
+          "path": "encounter.getReferenceKey(Encounter)",
+          "type": "string",
+          "description": "Reference key of the Encounter in which this was recorded"
+        },
+        {
+          "name": "status",
+          "path": "status",
+          "type": "code",
+          "description": "Request status at end of simulation (do not use as a feature)"
+        },
+        {
+          "name": "intent",
+          "path": "intent",
+          "type": "code",
+          "description": "Request intent"
+        },
+        {
+          "name": "system",
+          "path": "medication.ofType(CodeableConcept).coding.first().system",
+          "type": "uri",
+          "description": "Coding system of the medication (RxNorm)"
+        },
+        {
+          "name": "code",
+          "path": "medication.ofType(CodeableConcept).coding.first().code",
+          "type": "code",
+          "description": "Code of the medication (RxNorm)"
+        },
+        {
+          "name": "display",
+          "path": "medication.ofType(CodeableConcept).coding.first().display",
+          "type": "string",
+          "description": "Display text of the medication (RxNorm)"
+        },
+        {
+          "name": "authored_on",
+          "path": "authoredOn",
+          "type": "dateTime",
+          "description": "Date the order was written"
+        }
+      ]
+    }
+  ]
+}

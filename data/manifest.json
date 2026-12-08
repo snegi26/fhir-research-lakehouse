@@ -1,0 +1,137 @@
+{
+  "generation": {
+    "bulk": {
+      "ndjson": {
+        "AllergyIntolerance.ndjson": {
+          "lines": 66,
+          "sha256": "4a522d1ea9eb5ade5bab61fe6b45080f43ab14bee9781150647fd2b3d228a0f4"
+        },
+        "CarePlan.ndjson": {
+          "lines": 159,
+          "sha256": "62e66e8e5c2f05754e540581c0f38b8c9d54784c58d27547f8342ff5cc4b76e1"
+        },
+        "CareTeam.ndjson": {
+          "lines": 159,
+          "sha256": "3f262e3a8c7825df71fb3739c00c4f7c824e6662afc3fa6068ae21501ef0567c"
+        },
+        "Condition.ndjson": {
+          "lines": 1743,
+          "sha256": "fb6866bb5973c1a3b008353584ccace2e68be81a6e0986bdf22d59c483e83439"
+        },
+        "Device.ndjson": {
+          "lines": 73,
+          "sha256": "ff61b5cb74ea88cbd2f57e849a2f4faabe250359e53b180f7838cb19aec3a452"
+        },
+        "DiagnosticReport.ndjson": {
+          "lines": 2024,
+          "sha256": "590290fe4fed0b37c5cea4a95ae3e122d6dee658d3d660b940383aba76d17820"
+        },
+        "Encounter.ndjson": {
+          "lines": 2711,
+          "sha256": "b644955832f88017c36a416f994ddcaf58dfa6564e64fe8fa09a5ed022ead1ef"
+        },
+        "Immunization.ndjson": {
+          "lines": 913,
+          "sha256": "d2ed02e99fd1e4150cf2aeb1c4213abbd4bf08bf6fa98284b4cd13fd880367cb"
+        },
+        "Location.ndjson": {
+          "lines": 1,
+          "sha256": "e1df07a6ce5279fc3c65384afeab06964ef00819c42e54ab61bfb26dd6bd3c1a"
+        },
+        "MedicationAdministration.ndjson": {
+          "lines": 470,
+          "sha256": "73f091948009e59c65f0272d5cd347cd37f80158a449080ea785880d675ae3b6"
+        },
+        "MedicationRequest.ndjson": {
+          "lines": 1805,
+          "sha256": "9d4c5de79b780b22914fe503050cf9482861d697bda940b4db7539a1313f48d8"
+        },
+        "Observation.ndjson": {
+          "lines": 18399,
+          "sha256": "54583fb34264650308bc6d10d726cc416e8fb048431c7996c2e517feb4a9f0f9"
+        },
+        "Organization.ndjson": {
+          "lines": 289,
+          "sha256": "5276098327be380a5d87f7c70e9a1756efd4201417a96191388e81bfd87a2c22"
+        },
+        "Patient.ndjson": {
+          "lines": 55,
+          "sha256": "69cea263fa8cd40befa696326d38860f87bc242cfb21f0146aab47baceaed8f8"
+        },
+        "Practitioner.ndjson": {
+          "lines": 289,
+          "sha256": "3e68a0d8afd2d9d6258a0f569db6a79926ab23fa663c437e5bd0f38e173cba9d"
+        },
+        "Procedure.ndjson": {
+          "lines": 5910,
+          "sha256": "4c0b4652ea4f7388d0d7773603de34995581c35df35145832c8d250410e88d5e"
+        }
+      }
+    },
+    "bundles": {
+      "deceased_patients": 5,
+      "hospital_bundles": [
+        "hospitalInformation1796741935384.json"
+      ],
+      "patient_bundles": 55,
+      "patient_bundles_sha256": "e40ea974a8d741a508e5c0ca66761156221b94bac1a5ec2183daba0e8b48592f",
+      "practitioner_bundles": [
+        "practitionerInformation1796741935384.json"
+      ],
+      "provider_bundle_sha256": {
+        "hospitalInformation1796741935384.json": "546c81086f670b492f74beecf458f5eba4e538a172e39effce27d548ae882b7d",
+        "practitionerInformation1796741935384.json": "332b1e56f0997612379f3a16185a9a89eef3b1d808b9fad7e3e12d028057fd0e"
+      },
+      "resource_counts": {
+        "AllergyIntolerance": 66,
+        "CarePlan": 159,
+        "CareTeam": 159,
+        "Condition": 1743,
+        "Device": 73,
+        "DiagnosticReport": 2024,
+        "Encounter": 2711,
+        "Immunization": 913,
+        "MedicationAdministration": 470,
+        "MedicationRequest": 1805,
+        "Observation": 18399,
+        "Patient": 55,
+        "Procedure": 5910
+      }
+    },
+    "clinician_seed": 42,
+    "excluded_resource_types": [
+      "Claim",
+      "ExplanationOfBenefit",
+      "DocumentReference",
+      "Provenance",
+      "ImagingStudy",
+      "SupplyDelivery"
+    ],
+    "location": {
+      "fallback": false,
+      "fallback_reason": null,
+      "international_commit": "9f8221ed841595bd66af9695052ff6941ceb6a7c",
+      "requested": "ca",
+      "state": "Ontario",
+      "used": "ca"
+    },
+    "population": 50,
+    "records": {
+      "alive": 50,
+      "dead": 5,
+      "total": 55
+    },
+    "reference_date": "20260101",
+    "seed": 42,
+    "synthea_jar_sha256": "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1",
+    "synthea_version": "4.0.0"
+  },
+  "load": {
+    "bundles": 57,
+    "load_seconds_this_run": 33.7,
+    "mismatched_types": 0,
+    "resources_expected": 34746,
+    "resources_on_server": 34746,
+    "server": "http://localhost:8080/fhir"
+  }
+}

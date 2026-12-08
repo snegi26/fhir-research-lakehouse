@@ -1,0 +1,51 @@
+# fhir-research-lakehouse run configuration. Override any key with env FRL_<SECTION>__<KEY>, e.g.
+# FRL_SYNTHEA__POPULATION=50 (used by CI for the 50-patient sample).
+synthea:
+  version: "4.0.0"
+  jar_url: "https://github.com/synthetichealth/synthea/releases/download/v4.0.0/synthea-with-dependencies.jar"
+  jar_sha256: "ed43c20ad40ba5c3bc724503a5af032715fe3c491620b766148e7c2361e6ecc1"
+  international_repo: "https://github.com/synthetichealth/synthea-international"
+  international_commit: "9f8221ed841595bd66af9695052ff6941ceb6a7c"
+  location: "ca"            # "ca" (Ontario, synthea-international) or "us" (Synthea default demographics)
+  state: "Ontario"
+  population: 1000
+  seed: 42
+  clinician_seed: 42
+  reference_date: "20260101"  # -r: fixes "today" so dates are reproducible
+  threads: 4
+
+paths:
+  vendor: "synthea"          # downloaded jar + CA overlay (gitignored)
+  raw: "data/raw"            # Synthea output: bundles/ and bulk/
+  lakehouse: "data/lakehouse"
+  state: "data/state"
+  reports: "reports"
+  logs: "logs"
+  mlruns: "data/mlruns"
+  rdf: "data/rdf"
+
+fhir_server:
+  base_url: "http://localhost:8080/fhir"
+  concurrency: 4
+  max_retries: 5
+  timeout_seconds: 600
+
+spark:
+  driver_memory: "6g"
+  shuffle_partitions: 8
+
+deid:
+  hmac_key_env: "FRL_PSEUDONYM_KEY"
+  date_shift_max_days: 180
+  top_code_age: 89
+  k_threshold: 5
+  quasi_identifiers: ["age_band", "sex", "region"]
+
+rdf:
+  sample_patients: 50
+
+ml:
+  test_fraction: 0.2
+  random_state: 42
+  readmission_window_days: 30
+  threshold_strategy: "top_decile"   # flag the top 10% of risk scores

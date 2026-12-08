@@ -1,0 +1,122 @@
+{
+  "resourceType": "ViewDefinition",
+  "name": "observation_vitals_v",
+  "title": "observation_vitals_v",
+  "version": "1.0.0",
+  "status": "active",
+  "description": "Vital signs (category = vital-signs), one row per value; blood pressure panels are unnested into systolic/diastolic component rows with unionAll.",
+  "resource": "Observation",
+  "where": [
+    {
+      "path": "category.coding.where(code = 'vital-signs').exists()"
+    }
+  ],
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()",
+          "type": "string",
+          "description": "Observation logical id as a resource key ('Observation/<id>')"
+        },
+        {
+          "name": "patient_id",
+          "path": "subject.getReferenceKey(Patient)",
+          "type": "string",
+          "description": "Reference key of the subject Patient"
+        },
+        {
+          "name": "encounter_id",
+          "path": "encounter.getReferenceKey(Encounter)",
+          "type": "string",
+          "description": "Reference key of the Encounter in which this was recorded"
+        },
+        {
+          "name": "effective_datetime",
+          "path": "effective.ofType(dateTime)",
+          "type": "dateTime",
+          "description": "Clinically relevant time of the measurement"
+        }
+      ]
+    },
+    {
+      "unionAll": [
+        {
+          "column": [
+            {
+              "name": "system",
+              "path": "code.coding.first().system",
+              "type": "uri",
+              "description": "Coding system of the vital sign (LOINC)"
+            },
+            {
+              "name": "code",
+              "path": "code.coding.first().code",
+              "type": "code",
+              "description": "LOINC code of the vital sign (component code for blood pressure)"
+            },
+            {
+              "name": "display",
+              "path": "code.coding.first().display",
+              "type": "string",
+              "description": "Display text of the vital sign"
+            },
+            {
+              "name": "value_quantity",
+              "path": "value.ofType(Quantity).value",
+              "type": "decimal",
+              "description": "Numeric value"
+            },
+            {
+              "name": "value_unit",
+              "path": "value.ofType(Quantity).code",
+              "type": "code",
+              "description": "UCUM unit"
+            }
+          ],
+          "where": [
+            {
+              "path": "value.ofType(Quantity).exists()"
+            }
+          ]
+        },
+        {
+          "forEach": "component",
+          "column": [
+            {
+              "name": "system",
+              "path": "code.coding.first().system",
+              "type": "uri",
+              "description": "Coding system of the vital sign (LOINC)"
+            },
+            {
+              "name": "code",
+              "path": "code.coding.first().code",
+              "type": "code",
+              "description": "LOINC code of the vital sign (component code for blood pressure)"
+            },
+            {
+              "name": "display",
+              "path": "code.coding.first().display",
+              "type": "string",
+              "description": "Display text of the vital sign"
+            },
+            {
+              "name": "value_quantity",
+              "path": "value.ofType(Quantity).value",
+              "type": "decimal",
+              "description": "Numeric value"
+            },
+            {
+              "name": "value_unit",
+              "path": "value.ofType(Quantity).code",
+              "type": "code",
+              "description": "UCUM unit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

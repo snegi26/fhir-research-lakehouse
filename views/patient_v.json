@@ -1,0 +1,111 @@
+{
+  "resourceType": "ViewDefinition",
+  "name": "patient_v",
+  "title": "patient_v",
+  "version": "1.0.0",
+  "status": "active",
+  "description": "Patient demographics and direct identifiers. Restricted zone only: de-identified by M4 before research use.",
+  "resource": "Patient",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()",
+          "type": "string",
+          "description": "Patient logical id as a resource key ('Patient/<id>')"
+        },
+        {
+          "name": "gender",
+          "path": "gender",
+          "type": "code",
+          "description": "Administrative gender"
+        },
+        {
+          "name": "birth_date",
+          "path": "birthDate",
+          "type": "date",
+          "description": "Date of birth (direct identifier when combined; shifted in research zone)"
+        },
+        {
+          "name": "deceased_datetime",
+          "path": "deceased.ofType(dateTime)",
+          "type": "dateTime",
+          "description": "Date and time of death, if deceased"
+        },
+        {
+          "name": "family_name",
+          "path": "name.where(use = 'official').family.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: official family name"
+        },
+        {
+          "name": "given_name",
+          "path": "name.where(use = 'official').given.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: first official given name"
+        },
+        {
+          "name": "address_line",
+          "path": "address.line.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: street address line"
+        },
+        {
+          "name": "city",
+          "path": "address.city.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: city"
+        },
+        {
+          "name": "province",
+          "path": "address.state.first()",
+          "type": "string",
+          "description": "Province/state"
+        },
+        {
+          "name": "postal_code",
+          "path": "address.postalCode.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: postal code (FSA only in research zone)"
+        },
+        {
+          "name": "country",
+          "path": "address.country.first()",
+          "type": "string",
+          "description": "Country"
+        },
+        {
+          "name": "phone",
+          "path": "telecom.where(system = 'phone').value.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: phone number"
+        },
+        {
+          "name": "mrn",
+          "path": "identifier.where(type.coding.code = 'MR').value.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: medical record number"
+        },
+        {
+          "name": "ssn",
+          "path": "identifier.where(type.coding.code = 'SS').value.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: social security / social insurance number"
+        },
+        {
+          "name": "drivers_licence",
+          "path": "identifier.where(type.coding.code = 'DL').value.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: driver's licence number"
+        },
+        {
+          "name": "passport",
+          "path": "identifier.where(type.coding.code = 'PPN').value.first()",
+          "type": "string",
+          "description": "DIRECT IDENTIFIER: passport number"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "resourceType": "ViewDefinition",
+  "name": "condition_v",
+  "title": "condition_v",
+  "version": "1.0.0",
+  "status": "active",
+  "description": "Diagnoses/problems with SNOMED CT code, clinical status and onset/abatement.",
+  "resource": "Condition",
+  "select": [
+    {
+      "column": [
+        {
+          "name": "id",
+          "path": "getResourceKey()",
+          "type": "string",
+          "description": "Condition logical id as a resource key ('Condition/<id>')"
+        },
+        {
+          "name": "patient_id",
+          "path": "subject.getReferenceKey(Patient)",
+          "type": "string",
+          "description": "Reference key of the subject Patient"
+        },
+        {
+          "name": "encounter_id",
+          "path": "encounter.getReferenceKey(Encounter)",
+          "type": "string",
+          "description": "Reference key of the Encounter in which this was recorded"
+        },
+        {
+          "name": "system",
+          "path": "code.coding.first().system",
+          "type": "uri",
+          "description": "Coding system of the condition (SNOMED CT)"
+        },
+        {
+          "name": "code",
+          "path": "code.coding.first().code",
+          "type": "code",
+          "description": "Code of the condition (SNOMED CT)"
+        },
+        {
+          "name": "display",
+          "path": "code.coding.first().display",
+          "type": "string",
+          "description": "Display text of the condition (SNOMED CT)"
+        },
+        {
+          "name": "clinical_status",
+          "path": "clinicalStatus.coding.code.first()",
+          "type": "code",
+          "description": "Clinical status at end of simulation (do not use as a feature: leaks the future)"
+        },
+        {
+          "name": "onset_datetime",
+          "path": "onset.ofType(dateTime)",
+          "type": "dateTime",
+          "description": "Onset date/time"
+        },
+        {
+          "name": "abatement_datetime",
+          "path": "abatement.ofType(dateTime)",
+          "type": "dateTime",
+          "description": "Abatement date/time, if resolved"
+        },
+        {
+          "name": "recorded_date",
+          "path": "recordedDate",
+          "type": "dateTime",
+          "description": "Date recorded"
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ synthea:
   seed: 42
   clinician_seed: 42
   reference_date: "20260101"  # -r: fixes "today" so dates are reproducible
-  threads: 4
+  threads: 1  # Synthea is only reproducible single-threaded; bundle and bulk runs go in parallel
 
 paths:
   vendor: "synthea"          # downloaded jar + CA overlay (gitignored)

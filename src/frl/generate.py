@@ -13,12 +13,14 @@ generation falls back to Synthea's default US demographics and records the fallb
 
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import json
 import re
 import shutil
 import subprocess
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -236,6 +238,22 @@ def summarize_bulk(fhir_dir: Path) -> dict[str, Any]:
     return {"ndjson": files, "_patient_ids": patient_ids}
 
 
+def _run_both(settings: Settings, raw: Path, location: str) -> tuple[SyntheaRun, SyntheaRun]:
+    """Run the bundle and bulk exports side by side.
+
+    Each Synthea process is single-threaded (``synthea.threads: 1``) because its multithreaded
+    generator is not reproducible at 1,000 patients; running the two exports concurrently recovers
+    most of the wall-clock time.
+    """
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [
+            pool.submit(contextvars.copy_context().run, run_synthea, settings, raw / sub, bulk=bulk, location=location)
+            for sub, bulk in (("bundles", False), ("bulk", True))
+        ]
+        bundle_run, bulk_run = (f.result() for f in futures)
+    return bundle_run, bulk_run
+
+
 def generate(settings: Settings) -> dict[str, Any]:
     """Run M1 end to end and write the ``generation`` section of ``data/manifest.json``."""
     log = get_logger()
@@ -244,15 +262,14 @@ def generate(settings: Settings) -> dict[str, Any]:
     location = settings.synthea.location
     fallback_reason = None
     try:
-        run = run_synthea(settings, raw / "bundles", bulk=False, location=location)
+        run, bulk_run = _run_both(settings, raw, location)
     except GenerationError as exc:
         if location != "ca":
             raise
         fallback_reason = str(exc)
         log.warning("synthea.location_fallback", reason=fallback_reason)
         location = "us"
-        run = run_synthea(settings, raw / "bundles", bulk=False, location=location)
-    bulk_run = run_synthea(settings, raw / "bulk", bulk=True, location=location)
+        run, bulk_run = _run_both(settings, raw, location)
     normalize_bulk_files(raw / "bulk" / "fhir")
 
     bundles = summarize_bundles(raw / "bundles" / "fhir")

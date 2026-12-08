@@ -23,6 +23,10 @@ demographics if it fails on the pinned Synthea release, and no more than one att
   `-r` Synthea uses today's date, so ages and dates change from one day to the next.
 - Two runs with identical settings: transaction bundles (`data/raw/bundles`) and bulk NDJSON
   (`data/raw/bulk`). M1 fails if their patient id sets differ.
+- Single-threaded generation (`synthea.threads: 1`). With 4 threads, repeated 1,000-patient runs with the
+  same seeds differed by a few dozen clinical resources (shared state across worker threads); with 1
+  thread two runs were byte-identical. The bundle and bulk exports run as two concurrent processes
+  to recover the wall-clock time.
 
 ## Consequences
 

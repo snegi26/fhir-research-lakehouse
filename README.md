@@ -23,7 +23,7 @@ for a requirement-by-requirement map.
 
 ## Quick start
 
-Needs Java 17+, Docker (with Compose) and [uv](https://docs.astral.sh/uv/). Everything else is fetched by
+Needs Java 21+, Docker (with Compose) and [uv](https://docs.astral.sh/uv/). Everything else is fetched by
 `make setup` (pinned Synthea jar, Ontario config, Python packages, Spark jars, Docker images).
 
 ```bash

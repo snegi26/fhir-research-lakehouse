@@ -16,7 +16,7 @@ matched to that Spark version.
   in `~/.ivy2`, so later runs make no network calls.
 - Python 3.12 (`requires-python >=3.11,<3.13`): PySpark 4.0 supports it, and pandas is held at 2.3.x,
   the range PySpark 4.0 is tested with.
-- Spark 4 needs Java 17 or later. The spec's Java 17 (Temurin) is used in CI; Java 21 also works locally.
+- Spark 4 needs Java 17 or later, but Pathling 10 ships Java 21 bytecode, so Java 21 (Temurin) is the minimum. This deviates from the spec's Java 17; CI uses Temurin 21.
 - Terminology services are disabled (`enable_terminology=False`): the pipeline must not call the
   public Ontoserver at runtime.
 

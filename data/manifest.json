@@ -168,6 +168,49 @@
     "resources_on_server": 962772,
     "server": "http://localhost:8080/fhir"
   },
+  "ml": {
+    "models": {
+      "hist_gradient_boosting": {
+        "auprc": 0.25930129584790595,
+        "auroc": 0.802951388888889,
+        "brier": 0.05793565904466069
+      },
+      "lace_index": {
+        "auprc": 0.12208119383531678,
+        "auroc": 0.6762152777777778,
+        "brier": 0.06414174357357497
+      },
+      "logistic_regression": {
+        "auprc": 0.24409652474168603,
+        "auroc": 0.8315972222222222,
+        "brier": 0.05555500966040977
+      }
+    },
+    "split": {
+      "cutoff_discharge_ts_shifted": "2023-10-27 22:11:49",
+      "method": "temporal holdout on discharge date + patient-disjoint",
+      "test_episodes": 137,
+      "test_fraction": 0.2,
+      "test_patients": 108,
+      "test_positives": 9,
+      "train_episodes": 446,
+      "train_episodes_dropped_patient_overlap": 103,
+      "train_patients": 226,
+      "train_positives": 49
+    }
+  },
+  "rdf": {
+    "patients": 50,
+    "queries": {
+      "q1_diabetes_hba1c_over_7": 16,
+      "q2_encounters_by_class": 169,
+      "q3_medication_for_condition": 40,
+      "q4_top_conditions": 20,
+      "q5_systolic_over_140": 16
+    },
+    "resources": 86449,
+    "triples": 4088257
+  },
   "transform": {
     "dq": {
       "blocking_failures": [],

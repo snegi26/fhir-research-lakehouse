@@ -67,7 +67,26 @@ used, because they describe the end of the simulation.
   with a one-variable logistic fit on the training set.
 
 <!-- metrics:start -->
-Metrics are written here by `make ml`.
+Run `20261208T153903Z-a354bf43`. Test set: 137 index episodes (9 readmissions) from 108 patients; training set: 446 episodes (49 readmissions) from 226 patients. 103 earlier episodes of test patients were dropped from training to keep the split patient-disjoint.
+
+| Model | AUROC (95% bootstrap CI) | AUPRC | Brier | Sensitivity | Specificity | PPV |
+|---|---|---|---|---|---|---|
+| logistic_regression | 0.832 (0.675-0.936) | 0.244 | 0.056 | 0.111 | 0.969 | 0.200 |
+| hist_gradient_boosting | 0.803 (0.570-0.941) | 0.259 | 0.058 | 0.000 | 0.984 | 0.000 |
+| lace_index | 0.676 (0.462-0.837) | 0.122 | 0.064 | 0.222 | 0.820 | 0.080 |
+
+Threshold: top decile of predicted risk on the training set. Prevalence in test: 0.066.
+
+Subgroups (gradient boosting, test set):
+
+| Attribute | Group | n | Readmissions | AUROC | Observed rate | Mean predicted |
+|---|---|---|---|---|---|---|
+| sex | female | 63 | 3 | 0.594 | 0.048 | 0.012 |
+| sex | male | 74 | 6 | 0.902 | 0.081 | 0.051 |
+| age_band | 18-39 | 15 | 0 | n/a | 0.000 | 0.003 |
+| age_band | 40-64 | 76 | 8 | 0.781 | 0.105 | 0.046 |
+| age_band | 65-79 | 30 | 1 | 0.724 | 0.033 | 0.027 |
+| age_band | 80+ | 16 | 0 | n/a | 0.000 | 0.009 |
 <!-- metrics:end -->
 
 ## Limitations
@@ -75,7 +94,13 @@ Metrics are written here by `make ml`.
 - Synthea is rule-generated. Readmissions follow its disease modules (for example, recurring admissions
   in chronic disease pathways), so strong performance reflects the simulator's rules, not real care.
   **These results say nothing about real populations.**
-- The test set is small (one simulated population of 1,000 patients); confidence intervals are wide.
+- The test set is small: one simulated population of 1,000 patients yields roughly 700 eligible index
+  episodes, so the 20% temporal holdout has about 140 episodes and fewer than 10 readmissions. AUROC
+  confidence intervals are wide and overlap between models; the ranking of logistic regression and
+  gradient boosting is not reliable. A larger population (`FRL_SYNTHEA__POPULATION`) narrows them.
+- The threshold (top decile of training-set risk) flags few test episodes because readmissions are rarer
+  in the later test period than in training, so sensitivity at that threshold is low. A deployment would
+  choose the threshold with clinicians from the precision-recall trade-off, then monitor it.
 - Dates are shifted per patient in the research zone, so the temporal split is approximate (offsets of up
   to 180 days).
 - Discharge disposition is mostly absent in Synthea output and is not used.

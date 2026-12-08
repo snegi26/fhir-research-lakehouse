@@ -23,6 +23,10 @@ from frl.util import update_manifest, write_json
 MODEL_CARD = REPO_ROOT / "docs" / "MODEL_CARD.md"
 EXPERIMENT = "readmission-30d"
 N_BOOTSTRAP = 1000
+SKOPS_TRUSTED_TYPES = [
+    "numpy.dtype",  # held by the fitted imputer and one-hot encoder
+    "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor",  # HistGradientBoosting trees
+]
 
 
 @dataclass(frozen=True)
@@ -237,7 +241,12 @@ def _log_mlflow(
     import mlflow
     from mlflow.models import infer_signature
 
-    mlflow.set_tracking_uri(settings.path("mlruns").as_uri())
+    mlruns = settings.path("mlruns")
+    mlruns.mkdir(parents=True, exist_ok=True)
+    # Local SQLite tracking store; artifacts on the local filesystem next to it.
+    mlflow.set_tracking_uri(f"sqlite:///{mlruns / 'mlflow.db'}")
+    if mlflow.get_experiment_by_name(EXPERIMENT) is None:
+        mlflow.create_experiment(EXPERIMENT, artifact_location=(mlruns / "artifacts").as_uri())
     mlflow.set_experiment(EXPERIMENT)
     with mlflow.start_run(run_name=f"{name}-{run_id()}") as run:
         mlflow.set_tags({"frl_run_id": run_id(), "data_zone": "research", "data": "synthetic (Synthea)"})
@@ -248,7 +257,14 @@ def _log_mlflow(
         if hasattr(model, "predict_proba"):
             sample = x_train.head(5)
             signature = infer_signature(sample, model.predict_proba(sample)[:, 1])
-            mlflow.sklearn.log_model(model, name="model", signature=signature, input_example=sample)
+            mlflow.sklearn.log_model(
+                model,
+                name="model",
+                signature=signature,
+                input_example=sample,
+                # Reviewed types for models this pipeline writes itself (never load models from elsewhere).
+                skops_trusted_types=SKOPS_TRUSTED_TYPES,
+            )
         return str(run.info.run_id)
 
 

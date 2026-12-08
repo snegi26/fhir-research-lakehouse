@@ -69,6 +69,54 @@ Each milestone also runs on its own: `make generate`, `make load`, `make transfo
 | M8 Care-handoff agent (stretch) | | not started | |
 
 <!-- results:start -->
+## Latest results
+
+Run on 1133 Synthea records (Ontario); 962772 resources loaded into HAPI, 0 resource types differing from the source bundles (`reports/load_reconciliation.csv`). Full report: `reports/index.html`.
+
+### SPARQL example (50 de-identified patients, 4088257 triples)
+
+```sparql
+# Patients with a SNOMED CT type 2 diabetes condition (44054006) and an HbA1c (LOINC 4548-4) above 7 %.
+PREFIX fhir: <http://hl7.org/fhir/>
+SELECT ?patient (MAX(?hba1c) AS ?max_hba1c) (COUNT(DISTINCT ?obs) AS ?high_results)
+WHERE {
+  ?cond a fhir:Condition ;
+        fhir:Condition.code/fhir:CodeableConcept.coding ?cc ;
+        fhir:Condition.subject/fhir:Reference.reference/fhir:value ?pref .
+  ?cc fhir:Coding.system/fhir:value "http://snomed.info/sct"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+      fhir:Coding.code/fhir:value "44054006" .
+  ?obs a fhir:Observation ;
+       fhir:Observation.code/fhir:CodeableConcept.coding ?oc ;
+       fhir:Observation.subject/fhir:Reference.reference/fhir:value ?pref ;
+       fhir:Observation.valueQuantity/fhir:Quantity.value/fhir:value ?hba1c .
+  ?oc fhir:Coding.system/fhir:value "http://loinc.org"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+      fhir:Coding.code/fhir:value "4548-4" .
+  FILTER(?hba1c > 7)
+  BIND(IRI(CONCAT("https://frl.example.org/fhir/", ?pref)) AS ?patient)
+}
+GROUP BY ?patient
+ORDER BY ?patient
+```
+
+Output (first 5 of 16 rows):
+
+| patient | max_hba1c | high_results |
+|---|---|---|
+| `00cfe1de0952e1e549aeff1338b10876` | 7.02 | 23 |
+| `05ea33a8df5ca345b4028b0d7cd50777` | 8.25 | 5 |
+| `0665022b253ea30b3affe0d6ccb72512` | 7.1 | 8 |
+| `112cd13f79c0d427283d274871f5cdd3` | 7.59 | 1 |
+| `192dffad265e573a713fb306a512237d` | 7.53 | 3 |
+
+### 30-day readmission (synthetic data; see the model card for limitations)
+
+Test set: 137 episodes, 9 readmissions (temporal, patient-disjoint).
+
+| Model | AUROC (95% CI) | AUPRC | Brier |
+|---|---|---|---|
+| hist_gradient_boosting | 0.803 (0.570-0.941) | 0.259 | 0.058 |
+| lace_index | 0.676 (0.462-0.837) | 0.122 | 0.064 |
+| logistic_regression | 0.832 (0.675-0.936) | 0.244 | 0.056 |
 <!-- results:end -->
 
 ## Configuration

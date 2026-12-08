@@ -39,7 +39,10 @@ DIABETES_T2 = "44054006"
 
 
 def _ts(value: Any) -> str | None:
-    if value is None or (not isinstance(value, (str, date)) and value != value):  # NaT/NaN
+    """FHIR dateTime (UTC offset) or date string; None for null/NaT."""
+    import pandas as pd
+
+    if value is None or pd.isna(value):
         return None
     if isinstance(value, datetime):
         return value.strftime("%Y-%m-%dT%H:%M:%S+00:00")

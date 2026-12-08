@@ -17,6 +17,9 @@ dependencies = [
     "pyarrow==22.0.0",
     "scikit-learn==1.9.1",
     "mlflow-skinny==3.18.0",
+    "sqlalchemy==2.1.10",  # MLflow SQLite tracking store (file store is in maintenance mode)
+    "alembic==1.20.1",
+    "skops==0.16.0",  # MLflow sklearn model serialization (safer than pickle)
     "matplotlib==3.11.2",
     "rdflib==7.6.0",
     "pyoxigraph==0.5.13",

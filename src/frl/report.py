@@ -5,13 +5,14 @@ from __future__ import annotations
 import base64
 import csv
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, select_autoescape
 
-from frl.config import Settings
+from frl.config import REPO_ROOT, Settings
 from frl.log import get_logger, run_id
 from frl.util import read_manifest
 
@@ -128,6 +129,59 @@ def _fmt(value: Any) -> str:
     return "" if value is None else f"{value:.3f}"
 
 
+def readme_results(sparql: dict[str, Any] | None, ml: dict[str, Any] | None, manifest: dict[str, Any]) -> str:
+    """Markdown for the README results block (written by ``make report``)."""
+    lines = ["## Latest results", ""]
+    gen = manifest.get("generation", {})
+    load = manifest.get("load", {})
+    lines.append(
+        f"Run on {gen.get('records', {}).get('total', '?')} Synthea records ({gen.get('location', {}).get('state')}); "
+        f"{load.get('resources_on_server', '?')} resources loaded into HAPI, "
+        f"{load.get('mismatched_types', '?')} resource types differing from the source bundles "
+        "(`reports/load_reconciliation.csv`). Full report: `reports/index.html`."
+    )
+    if sparql and "q1_diabetes_hba1c_over_7" in sparql.get("queries", {}):
+        q1 = sparql["queries"]["q1_diabetes_hba1c_over_7"]
+        lines += [
+            "",
+            f"### SPARQL example ({sparql['patients']} de-identified patients, {sparql['triples']} triples)",
+            "",
+            "```sparql",
+            q1["query"].strip(),
+            "```",
+            "",
+            f"Output (first 5 of {q1['rows']} rows):",
+            "",
+            "| patient | max_hba1c | high_results |",
+            "|---|---|---|",
+        ]
+        for row in q1["sample"][:5]:
+            lines.append(f"| `{row['patient'].rsplit('/', 1)[-1]}` | {row['max_hba1c']} | {row['high_results']} |")
+    if ml:
+        split = ml["split"]
+        lines += [
+            "",
+            "### 30-day readmission (synthetic data; see the model card for limitations)",
+            "",
+            f"Test set: {split['test_episodes']} episodes, {split['test_positives']} readmissions "
+            "(temporal, patient-disjoint).",
+            "",
+            "| Model | AUROC (95% CI) | AUPRC | Brier |",
+            "|---|---|---|---|",
+        ]
+        for name, m in ml["models"].items():
+            lo, hi = m["auroc_95ci"]
+            lines.append(f"| {name} | {m['auroc']:.3f} ({lo:.3f}-{hi:.3f}) | {m['auprc']:.3f} | {m['brier']:.3f} |")
+    return "\n".join(lines)
+
+
+def update_readme(block: str) -> None:
+    readme = REPO_ROOT / "README.md"
+    text = readme.read_text()
+    new = f"<!-- results:start -->\n{block}\n<!-- results:end -->"
+    readme.write_text(re.sub(r"<!-- results:start -->.*<!-- results:end -->", lambda _: new, text, flags=re.DOTALL))
+
+
 def build_report(settings: Settings) -> Path:
     reports = settings.path("reports")
     recon_path = reports / "load_reconciliation.csv"
@@ -148,5 +202,10 @@ def build_report(settings: Settings) -> Path:
     )
     out = reports / "index.html"
     out.write_text(html)
+    update_readme(
+        readme_results(
+            _read_json(reports / "sparql_results.json"), _read_json(reports / "ml_eval.json"), read_manifest()
+        )
+    )
     get_logger().info("report.written", path=str(out))
     return out

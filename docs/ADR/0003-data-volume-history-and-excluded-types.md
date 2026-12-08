@@ -28,7 +28,8 @@ Option 2, chosen by the project owner:
   ImagingStudy, SupplyDelivery`: not used downstream (data minimization).
 
 Result: about 700 resources per patient, about 800 MB of NDJSON, and a HAPI load of roughly 15 to 20
-minutes for 1,000 patients.
+minutes for 1,000 patients. A clean `make all` (M1 to M6 plus the report) took 24.5 minutes on the
+4-core machine.
 
 ## Consequences
 

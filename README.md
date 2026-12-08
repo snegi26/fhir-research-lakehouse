@@ -71,9 +71,9 @@ Each milestone also runs on its own: `make generate`, `make load`, `make transfo
 <!-- results:start -->
 ## Latest results
 
-Run on 1133 Synthea records (Ontario); 962798 resources loaded into HAPI, 0 resource types differing from the source bundles (`reports/load_reconciliation.csv`). Full report: `reports/index.html`.
+Run on 1124 Synthea records (Ontario); 932161 resources loaded into HAPI, 0 resource types differing from the source bundles (`reports/load_reconciliation.csv`). Full report: `reports/index.html`.
 
-### SPARQL example (50 de-identified patients, 4726875 triples)
+### SPARQL example (50 de-identified patients, 4928879 triples)
 
 ```sparql
 # Patients with a SNOMED CT type 2 diabetes condition (44054006) and an HbA1c (LOINC 4548-4) above 7 %.
@@ -98,25 +98,25 @@ GROUP BY ?patient
 ORDER BY ?patient
 ```
 
-Output (first 5 of 14 rows):
+Output (first 5 of 15 rows):
 
 | patient | max_hba1c | high_results |
 |---|---|---|
-| `063ad2546a497d1c227593bc840741c8` | 7.38 | 12 |
-| `0a002890c58654bc974e8c44b75e3d37` | 7.22 | 2 |
-| `0ab0d2560bb017d0d9946c87b5e8fdfa` | 7.02 | 23 |
-| `1d6d6b6b4188a3b74e882da27b925aff` | 8.16 | 1 |
-| `20408d6b6e14ffb5c8549239d999dd8b` | 7.1 | 8 |
+| `065a4bc5216b7ded3b4cb50dc7e4ed52` | 7.03 | 8 |
+| `0a385801c0f55a605c8ee6139370dfe4` | 7.54 | 3 |
+| `2c7da6b20a5f7778edf17a5f36f9ddc9` | 7.54 | 1 |
+| `3c4c9ca208957d7480ebc8aa280f5fe0` | 8.07 | 14 |
+| `3f211632740f7ac4baebd0c27954a686` | 7.22 | 2 |
 
 ### 30-day readmission (synthetic data; see the model card for limitations)
 
-Test set: 137 episodes, 11 readmissions (temporal, patient-disjoint).
+Test set: 136 episodes, 10 readmissions (temporal, patient-disjoint).
 
 | Model | AUROC (95% CI) | AUPRC | Brier |
 |---|---|---|---|
-| hist_gradient_boosting | 0.771 (0.612-0.908) | 0.240 | 0.073 |
-| lace_index | 0.701 (0.520-0.838) | 0.149 | 0.074 |
-| logistic_regression | 0.804 (0.674-0.911) | 0.243 | 0.068 |
+| hist_gradient_boosting | 0.721 (0.529-0.873) | 0.158 | 0.071 |
+| lace_index | 0.660 (0.488-0.802) | 0.129 | 0.068 |
+| logistic_regression | 0.851 (0.747-0.931) | 0.246 | 0.063 |
 <!-- results:end -->
 
 ## Configuration

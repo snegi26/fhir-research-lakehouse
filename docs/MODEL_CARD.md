@@ -67,26 +67,26 @@ used, because they describe the end of the simulation.
   with a one-variable logistic fit on the training set.
 
 <!-- metrics:start -->
-Run `20261208T164457Z-make`. Test set: 137 index episodes (10 readmissions) from 104 patients; training set: 424 episodes (35 readmissions) from 230 patients. 125 earlier episodes of test patients were dropped from training to keep the split patient-disjoint.
+Run `20261208T172254Z-make`. Test set: 136 index episodes (10 readmissions) from 104 patients; training set: 419 episodes (35 readmissions) from 226 patients. 122 earlier episodes of test patients were dropped from training to keep the split patient-disjoint.
 
 | Model | AUROC (95% bootstrap CI) | AUPRC | Brier | Sensitivity | Specificity | PPV |
 |---|---|---|---|---|---|---|
-| logistic_regression | 0.854 (0.757-0.933) | 0.247 | 0.063 | 0.000 | 0.969 | 0.000 |
-| hist_gradient_boosting | 0.724 (0.561-0.865) | 0.158 | 0.070 | 0.000 | 1.000 | n/a |
-| lace_index | 0.686 (0.508-0.816) | 0.139 | 0.066 | 0.200 | 0.819 | 0.080 |
+| logistic_regression | 0.851 (0.747-0.931) | 0.246 | 0.063 | 0.000 | 0.968 | 0.000 |
+| hist_gradient_boosting | 0.721 (0.529-0.873) | 0.158 | 0.071 | 0.000 | 1.000 | n/a |
+| lace_index | 0.660 (0.488-0.802) | 0.129 | 0.068 | 0.200 | 0.786 | 0.069 |
 
-Threshold: top decile of predicted risk on the training set. Prevalence in test: 0.073.
+Threshold: top decile of predicted risk on the training set. Prevalence in test: 0.074.
 
 Subgroups (gradient boosting, test set):
 
 | Attribute | Group | n | Readmissions | AUROC | Observed rate | Mean predicted |
 |---|---|---|---|---|---|---|
-| sex | female | 61 | 3 | 0.649 | 0.049 | 0.010 |
-| sex | male | 76 | 7 | 0.720 | 0.092 | 0.021 |
-| age_band | 18-39 | 15 | 0 | n/a | 0.000 | 0.005 |
-| age_band | 40-64 | 75 | 8 | 0.731 | 0.107 | 0.019 |
-| age_band | 65-79 | 32 | 2 | 0.600 | 0.062 | 0.018 |
-| age_band | 80+ | 15 | 0 | n/a | 0.000 | 0.008 |
+| sex | female | 63 | 3 | 0.639 | 0.048 | 0.013 |
+| sex | male | 73 | 7 | 0.734 | 0.096 | 0.021 |
+| age_band | 18-39 | 15 | 0 | n/a | 0.000 | 0.006 |
+| age_band | 40-64 | 72 | 8 | 0.725 | 0.111 | 0.019 |
+| age_band | 65-79 | 36 | 2 | 0.588 | 0.056 | 0.022 |
+| age_band | 80+ | 13 | 0 | n/a | 0.000 | 0.010 |
 <!-- metrics:end -->
 
 ## Limitations
@@ -95,11 +95,12 @@ Subgroups (gradient boosting, test set):
   in chronic disease pathways), so strong performance reflects the simulator's rules, not real care.
   **These results say nothing about real populations.**
 - The test set is small: one simulated population of 1,000 patients yields roughly 700 eligible index
-  episodes, so the 20% temporal holdout has about 140 episodes and fewer than 10 readmissions. AUROC
+  episodes, so the 20% temporal holdout has about 140 episodes and about 10 readmissions. AUROC
   confidence intervals are wide and overlap between models; the ranking of logistic regression and
   gradient boosting is not reliable. A larger population (`FRL_SYNTHEA__POPULATION`) narrows them.
 - The threshold (top decile of training-set risk) flags few test episodes because readmissions are rarer
-  in the later test period than in training, so sensitivity at that threshold is low. A deployment would
+  in the later test period than in training, so sensitivity at that threshold is low (zero for both
+  machine-learning models in the current run, despite their higher AUROC). A deployment would
   choose the threshold with clinicians from the precision-recall trade-off, then monitor it.
 - Dates are shifted per patient in the research zone, so the temporal split is approximate (offsets of up
   to 180 days).

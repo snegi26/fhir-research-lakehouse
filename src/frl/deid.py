@@ -61,7 +61,7 @@ DIRECT_IDENTIFIERS = (
 
 # Silver table -> (id columns to pseudonymize, timestamp/date columns to shift, columns dropped).
 CLINICAL = {
-    "encounter_v": (("id", "patient_id"), ("period_start", "period_end"), ("service_provider_id",)),
+    "encounter_v": (("id", "patient_id"), ("period_start", "period_end"), ("service_provider_id", "practitioner_id")),
     "condition_v": (
         ("id", "patient_id", "encounter_id"),
         ("onset_datetime", "abatement_datetime", "recorded_date"),
@@ -87,6 +87,9 @@ COHORT_TIMES = (
     "med_max_ts",
 )
 COHORT_DROP = ("age_at_discharge",)
+VISIT_IDS = ("visit_id", "patient_id")
+VISIT_TIMES = ("period_start", "period_end", "next_ambulatory_ts")
+VISIT_DROP = ("practitioner_id", "service_provider_id")
 
 RESEARCH_DESCRIPTIONS: dict[str, dict[str, str]] = {
     "patient": {
@@ -107,6 +110,18 @@ RESEARCH_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "age_years": "Age at discharge, top-coded at 90",
         "readmit_30d": "LABEL: unplanned inpatient admission within 30 days of discharge",
         "lace_score": "LACE index",
+    },
+    "visit": {
+        "visit_id": "Keyed pseudonym of the encounter",
+        "patient_id": "Keyed pseudonym of the patient",
+        "period_start": "Visit start, shifted per patient",
+        "period_end": "Visit end, shifted per patient",
+        "age_at_visit": "Age in whole years at visit start, top-coded at 90",
+        "next_ambulatory_ts": "Start of the follow-up AMB or VR visit, shifted per patient",
+    },
+    "patient_visit_summary": {
+        "patient_id": "Keyed pseudonym of the patient",
+        "visit_year": "Calendar year of the shifted visit start (recomputed from research.visit)",
     },
 }
 
@@ -303,7 +318,7 @@ def run_deid(settings: Settings) -> bool:
 
     from frl.governance.data_dictionary import write_data_dictionary
     from frl.spark import pathling_context, write_table
-    from frl.transform import GOLD_DESCRIPTIONS
+    from frl.transform import GOLD_DESCRIPTIONS, patient_visit_summary_sql
     from frl.views import load_views
 
     log = get_logger()
@@ -364,6 +379,7 @@ def run_deid(settings: Settings) -> bool:
         "encounter_id": "Encounter",
         "episode_id": "Encounter",
         "readmit_episode_id": "Encounter",
+        "visit_id": "Encounter",
         "reason_condition_id": "Condition",
     }
     counts: dict[str, int] = {}
@@ -400,6 +416,17 @@ def run_deid(settings: Settings) -> bool:
     cohort = deidentify_table(gold_cohort, shift, key, COHORT_IDS, COHORT_TIMES, COHORT_DROP, namespaces)
     release(cohort, "readmission_cohort", "gold.readmission_cohort")
 
+    gold_visit = spark.table("gold.visit").withColumn(
+        "age_at_visit", F.least(F.col("age_at_visit"), F.lit(settings.deid.top_code_age + 1))
+    )
+    release(
+        deidentify_table(gold_visit, shift, key, VISIT_IDS, VISIT_TIMES, VISIT_DROP, namespaces),
+        "visit",
+        "gold.visit",
+    )
+    # Recomputed from shifted dates, not copied from gold: gold's calendar years would undo the date shift.
+    release(spark.sql(patient_visit_summary_sql("research.visit")), "patient_visit_summary", "research.visit")
+
     audit_path = write_audit(settings, audit)
     k_payload = {
         "run_id": run_id(),
@@ -410,10 +437,8 @@ def run_deid(settings: Settings) -> bool:
     }
     write_json(settings.path("reports") / "deid_k_report.json", k_payload)
     descriptions = {**RESEARCH_DESCRIPTIONS}
-    descriptions["readmission_cohort"] = {
-        **GOLD_DESCRIPTIONS["readmission_cohort"],
-        **RESEARCH_DESCRIPTIONS["readmission_cohort"],
-    }
+    for name in ("readmission_cohort", "visit", "patient_visit_summary"):
+        descriptions[name] = {**GOLD_DESCRIPTIONS[name], **RESEARCH_DESCRIPTIONS[name]}
     write_data_dictionary(spark, load_views(), GOLD_DESCRIPTIONS, descriptions)
     update_manifest("deid", {"tables": counts, "k": k_payload, "audit_log": str(audit_path)})
     spark.stop()

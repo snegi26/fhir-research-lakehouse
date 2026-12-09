@@ -25,7 +25,7 @@ Diagnoses/problems with SNOMED CT code, clinical status and onset/abatement. Sou
 
 ## `silver.encounter_v`
 
-Encounters with class, type, period, reason and discharge disposition. Source resource: `Encounter`; view version 1.0.0; restricted zone (identifiable).
+Encounters (patient visits) with class, type, period, reason, discharge disposition and performing practitioner. Source resource: `Encounter`; view version 1.1.0; restricted zone (identifiable).
 
 | Column | Type | FHIRPath source | Description |
 |---|---|---|---|
@@ -40,8 +40,10 @@ Encounters with class, type, period, reason and discharge disposition. Source re
 | `period_end` | timestamp | `period.end` | Encounter end (discharge time for inpatient encounters) |
 | `reason_system` | string | `reasonCode.coding.first().system` | Coding system of the encounter reason (SNOMED CT) |
 | `reason_code` | string | `reasonCode.coding.first().code` | Code of the encounter reason (SNOMED CT) |
+| `reason_display` | string | `reasonCode.coding.first().display` | Display text of the encounter reason (SNOMED CT) |
 | `discharge_disposition_code` | string | `hospitalization.dischargeDisposition.coding.first().code` | NUBC discharge disposition code |
 | `service_provider_id` | string | `serviceProvider.getReferenceKey(Organization)` | Reference key of the providing Organization |
+| `practitioner_id` | string | `participant.individual.getReferenceKey(Practitioner).first()` | Reference key of the first participating Practitioner (Synthea: the primary performer) |
 
 ## `silver.medication_request_v`
 
@@ -157,6 +159,56 @@ Derived with Spark SQL; restricted zone (identifiable).
 | `emergent_admission` | boolean | EMER encounter started within 24 h before admission |
 | `planned_admission` | boolean | admit_type_code is in config/codelists/planned_admission_snomed.csv |
 
+## `gold.visit`
+
+Derived with Spark SQL; restricted zone (identifiable).
+
+| Column | Type | Description |
+|---|---|---|
+| `visit_id` | string | Encounter id (silver.encounter_v.id); one row per encounter |
+| `patient_id` | string | Reference key of the patient |
+| `class_code` | string | v3 ActCode encounter class (AMB, EMER, IMP, VR, HH, ...) |
+| `visit_category` | string | class_code as a label: ambulatory, emergency, inpatient, virtual, home_health or other |
+| `type_code` | string | SNOMED CT type of the encounter |
+| `type_display` | string | Display of type_code |
+| `reason_code` | string | SNOMED CT reason for the encounter, if recorded |
+| `reason_display` | string | Display of reason_code |
+| `period_start` | timestamp | Visit start |
+| `period_end` | timestamp | Visit end |
+| `duration_minutes` | decimal(23,1) | period_end - period_start in minutes (null without an end) |
+| `age_at_visit` | int | Age in whole years at visit start |
+| `practitioner_id` | string | Reference key of the performing Practitioner |
+| `service_provider_id` | string | Reference key of the providing Organization |
+| `n_conditions` | bigint | Conditions recorded at this encounter |
+| `n_procedures` | bigint | Procedures performed at this encounter |
+| `n_medication_requests` | bigint | Medication orders written at this encounter |
+| `n_lab_results` | bigint | Laboratory observations recorded at this encounter |
+| `n_vital_signs` | bigint | Vital-sign observations recorded at this encounter |
+| `next_ambulatory_ts` | timestamp | IMP and EMER visits: start of the first AMB or VR visit at or after this visit's end |
+| `days_to_ambulatory_followup` | decimal(24,2) | Days from visit end to next_ambulatory_ts (null: none before simulation end) |
+
+## `gold.patient_visit_summary`
+
+Derived with Spark SQL; restricted zone (identifiable).
+
+| Column | Type | Description |
+|---|---|---|
+| `patient_id` | string | Reference key of the patient |
+| `visit_year` | int | Calendar year of visit start |
+| `n_visits` | bigint | Visits of any class starting in the year |
+| `n_ambulatory` | bigint | AMB visits |
+| `n_emergency` | bigint | EMER visits |
+| `n_inpatient` | bigint | IMP visits |
+| `n_virtual` | bigint | VR visits |
+| `n_home_health` | bigint | HH visits |
+| `n_other` | bigint | Visits of any other class |
+| `total_visit_hours` | decimal(35,2) | Sum of visit durations in hours |
+| `n_visits_with_diagnosis` | bigint | Visits at which at least one condition was recorded |
+| `inpatient_followup_7d` | bigint | Inpatient encounters with an AMB or VR visit within 7 days of the end |
+| `inpatient_followup_30d` | bigint | Inpatient encounters with an AMB or VR visit within 30 days of the end |
+| `emergency_followup_7d` | bigint | Emergency encounters with an AMB or VR visit within 7 days of the end |
+| `emergency_followup_30d` | bigint | Emergency encounters with an AMB or VR visit within 30 days of the end |
+
 ## `gold.readmission_cohort`
 
 Derived with Spark SQL; restricted zone (identifiable).
@@ -263,3 +315,51 @@ Derived with Spark SQL; research zone (de-identified; the only zone the ML miles
 | `readmit_30d` | int | LABEL: unplanned inpatient admission within 30 days of discharge |
 | `lace_score` | bigint | LACE index |
 | `age_years` | int | Age at discharge, top-coded at 90 |
+
+## `research.visit`
+
+Derived with Spark SQL; research zone (de-identified; the only zone the ML milestone reads).
+
+| Column | Type | Description |
+|---|---|---|
+| `visit_id` | string | Keyed pseudonym of the encounter |
+| `patient_id` | string | Keyed pseudonym of the patient |
+| `class_code` | string | v3 ActCode encounter class (AMB, EMER, IMP, VR, HH, ...) |
+| `visit_category` | string | class_code as a label: ambulatory, emergency, inpatient, virtual, home_health or other |
+| `type_code` | string | SNOMED CT type of the encounter |
+| `type_display` | string | Display of type_code |
+| `reason_code` | string | SNOMED CT reason for the encounter, if recorded |
+| `reason_display` | string | Display of reason_code |
+| `period_start` | timestamp | Visit start, shifted per patient |
+| `period_end` | timestamp | Visit end, shifted per patient |
+| `duration_minutes` | decimal(23,1) | period_end - period_start in minutes (null without an end) |
+| `age_at_visit` | int | Age in whole years at visit start, top-coded at 90 |
+| `n_conditions` | bigint | Conditions recorded at this encounter |
+| `n_procedures` | bigint | Procedures performed at this encounter |
+| `n_medication_requests` | bigint | Medication orders written at this encounter |
+| `n_lab_results` | bigint | Laboratory observations recorded at this encounter |
+| `n_vital_signs` | bigint | Vital-sign observations recorded at this encounter |
+| `next_ambulatory_ts` | timestamp | Start of the follow-up AMB or VR visit, shifted per patient |
+| `days_to_ambulatory_followup` | decimal(24,2) | Days from visit end to next_ambulatory_ts (null: none before simulation end) |
+
+## `research.patient_visit_summary`
+
+Derived with Spark SQL; research zone (de-identified; the only zone the ML milestone reads).
+
+| Column | Type | Description |
+|---|---|---|
+| `patient_id` | string | Keyed pseudonym of the patient |
+| `visit_year` | int | Calendar year of the shifted visit start (recomputed from research.visit) |
+| `n_visits` | bigint | Visits of any class starting in the year |
+| `n_ambulatory` | bigint | AMB visits |
+| `n_emergency` | bigint | EMER visits |
+| `n_inpatient` | bigint | IMP visits |
+| `n_virtual` | bigint | VR visits |
+| `n_home_health` | bigint | HH visits |
+| `n_other` | bigint | Visits of any other class |
+| `total_visit_hours` | decimal(35,2) | Sum of visit durations in hours |
+| `n_visits_with_diagnosis` | bigint | Visits at which at least one condition was recorded |
+| `inpatient_followup_7d` | bigint | Inpatient encounters with an AMB or VR visit within 7 days of the end |
+| `inpatient_followup_30d` | bigint | Inpatient encounters with an AMB or VR visit within 30 days of the end |
+| `emergency_followup_7d` | bigint | Emergency encounters with an AMB or VR visit within 7 days of the end |
+| `emergency_followup_30d` | bigint | Emergency encounters with an AMB or VR visit within 30 days of the end |

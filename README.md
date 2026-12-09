@@ -11,7 +11,8 @@ What it shows, end to end:
    (REST transactions, search, `$everything`, Bulk `$export`, Turtle), plus Bulk-style NDJSON.
 2. **Health data platform:** FHIR NDJSON -> Spark with [Pathling](https://pathling.csiro.au/) and
    SQL on FHIR ViewDefinitions -> Delta bronze/silver/gold, with data quality rules, a generated data
-   dictionary and lineage.
+   dictionary and lineage. Gold includes visit-level tables (per-visit detail, visits per patient-year,
+   follow-up after inpatient and emergency visits).
 3. **Semantic interoperability:** FHIR RDF (Turtle) for a de-identified subset, queried with SPARQL.
 4. **Research data governance:** de-identification, k-anonymity, restricted vs research zones, PHIPA and
    TCPS 2 (REB) controls, extract audit log.

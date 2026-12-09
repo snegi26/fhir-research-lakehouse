@@ -24,6 +24,8 @@ RESEARCH_TABLES = (
     "medication_request",
     "procedure",
     "readmission_cohort",
+    "visit",
+    "patient_visit_summary",
 )
 
 

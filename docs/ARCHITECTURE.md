@@ -24,7 +24,7 @@ flowchart LR
   subgraph RZ["Restricted zone: data/lakehouse/restricted"]
     BR["bronze.*<br/>Pathling-encoded resources"]
     SI["silver.*_v<br/>SQL on FHIR ViewDefinitions"]
-    GO["gold.encounter_episode<br/>gold.readmission_cohort<br/>gold._lineage"]
+    GO["gold.encounter_episode<br/>gold.readmission_cohort<br/>gold.visit, patient_visit_summary<br/>gold._lineage"]
     MAP["restricted.patient_map<br/>pseudonyms, date shifts<br/>extract audit log"]
     BR --> SI --> GO
   end
@@ -35,7 +35,7 @@ flowchart LR
   GO --> DQ
 
   subgraph RES["Research zone: data/lakehouse/research"]
-    RS["research.patient, encounter, condition,<br/>observation_*, medication_request, procedure,<br/>readmission_cohort"]
+    RS["research.patient, encounter, condition,<br/>observation_*, medication_request, procedure,<br/>readmission_cohort,<br/>visit, patient_visit_summary"]
   end
   SI -- "M4 deid:<br/>HMAC ids, date shift,<br/>k-anonymity" --> RS
   GO -- "M4 deid" --> RS

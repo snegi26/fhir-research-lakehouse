@@ -95,7 +95,7 @@ Changing these rules requires sign-off (spec section 8); record the change in an
 | Dates and times | Shifted by a fixed per-patient offset in [-180, +180] days (never 0), derived from the key; intervals within a patient are preserved |
 | Birth date | Not released; age in years top-coded at 90 ("90+") and an age band |
 | Date of death | Shifted date only |
-| Organization / provider references | Dropped (data minimization) |
+| Organization / provider references (including `practitioner_id`) | Dropped (data minimization) |
 | Quasi-identifiers | (age band, sex, region): equivalence classes smaller than k = 5 have region suppressed (`*`), then age band, then sex; rows still in a class smaller than 5 are removed |
 
 `tests/test_deid.py` checks the result: no direct identifier column in `research.*`; no restricted

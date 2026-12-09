@@ -2,9 +2,9 @@
   "resourceType": "ViewDefinition",
   "name": "encounter_v",
   "title": "encounter_v",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "active",
-  "description": "Encounters with class, type, period, reason and discharge disposition.",
+  "description": "Encounters (patient visits) with class, type, period, reason, discharge disposition and performing practitioner.",
   "resource": "Encounter",
   "select": [
     {
@@ -76,6 +76,12 @@
           "description": "Code of the encounter reason (SNOMED CT)"
         },
         {
+          "name": "reason_display",
+          "path": "reasonCode.coding.first().display",
+          "type": "string",
+          "description": "Display text of the encounter reason (SNOMED CT)"
+        },
+        {
           "name": "discharge_disposition_code",
           "path": "hospitalization.dischargeDisposition.coding.first().code",
           "type": "code",
@@ -86,6 +92,12 @@
           "path": "serviceProvider.getReferenceKey(Organization)",
           "type": "string",
           "description": "Reference key of the providing Organization"
+        },
+        {
+          "name": "practitioner_id",
+          "path": "participant.individual.getReferenceKey(Practitioner).first()",
+          "type": "string",
+          "description": "Reference key of the first participating Practitioner (Synthea: the primary performer)"
         }
       ]
     }

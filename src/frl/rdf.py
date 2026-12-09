@@ -114,7 +114,7 @@ def build_bundles(tables: dict[str, pd.DataFrame], patient_ids: list[str]) -> di
                     "type": [{"coding": [_coding(r.type_system, r.type_code, r.type_display)]}],
                     "subject": _ref("Patient", r.patient_id),
                     "period": _clean({"start": _ts(r.period_start), "end": _ts(r.period_end)}),
-                    "reasonCode": [{"coding": [_coding(r.reason_system, r.reason_code)]}]
+                    "reasonCode": [{"coding": [_coding(r.reason_system, r.reason_code, r.reason_display)]}]
                     if _present(r.reason_code)
                     else None,
                 }

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from frl.config import Settings
 from frl.log import get_logger, run_id
+from frl.transform import VISIT_CLASSES
 from frl.util import read_manifest, write_json
 
 if TYPE_CHECKING:
@@ -224,6 +225,72 @@ def build_rules(expected_patients: int | None) -> list[Rule]:
             "Encounter types are SNOMED CT",
         )
     )
+    rules.append(
+        Rule(
+            "encounter_v.practitioner_id.null_rate",
+            "silver.encounter_v",
+            "null_rate",
+            "SELECT COALESCE(AVG(CASE WHEN practitioner_id IS NULL THEN 1.0 ELSE 0.0 END), 0) FROM silver.encounter_v",
+            "<=",
+            0.01,
+            False,
+            "Encounters mostly name a performing practitioner",
+        )
+    )
+    rules += [
+        Rule(
+            "visit.matches_encounters",
+            "gold.visit",
+            "row_count",
+            "SELECT (SELECT COUNT(*) FROM gold.visit) - (SELECT COUNT(*) FROM silver.encounter_v)",
+            "==",
+            0,
+            True,
+            "One visit row per encounter",
+        ),
+        Rule(
+            "visit.duration_non_negative",
+            "gold.visit",
+            "plausibility",
+            "SELECT COUNT(*) FROM gold.visit WHERE duration_minutes < 0",
+            "==",
+            0,
+            True,
+            "Visit end is not before visit start",
+        ),
+        Rule(
+            "visit.followup_after_visit",
+            "gold.visit",
+            "plausibility",
+            "SELECT COUNT(*) FROM gold.visit WHERE days_to_ambulatory_followup < 0",
+            "==",
+            0,
+            True,
+            "Follow-up visits start at or after the end of the visit they follow",
+        ),
+        Rule(
+            "patient_visit_summary.reconciles_with_visit",
+            "gold.patient_visit_summary",
+            "reconciliation",
+            "SELECT (SELECT COALESCE(SUM(n_visits), 0) FROM gold.patient_visit_summary)"
+            " - (SELECT COUNT(*) FROM gold.visit WHERE period_start IS NOT NULL)",
+            "==",
+            0,
+            True,
+            "Summary visit counts add up to gold.visit",
+        ),
+        Rule(
+            "patient_visit_summary.class_counts_add_up",
+            "gold.patient_visit_summary",
+            "reconciliation",
+            "SELECT COUNT(*) FROM gold.patient_visit_summary WHERE n_visits <> "
+            + " + ".join(f"n_{label}" for label in (*VISIT_CLASSES.values(), "other")),
+            "==",
+            0,
+            True,
+            "Per-class counts add up to n_visits",
+        ),
+    ]
     rules += [
         Rule(
             "encounter_episode.los_non_negative",

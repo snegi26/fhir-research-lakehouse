@@ -37,6 +37,18 @@ SPARK_TYPE = {
 EPISODE_GAP_HOURS = 6  # inpatient encounters starting within 6 h of the previous end form one episode
 EMERGENT_WINDOW_HOURS = 24  # an EMER encounter starting up to 24 h before admission => emergent (LACE "A")
 
+# v3 ActCode encounter class -> column suffix in the visit summary. Other classes count as "other".
+VISIT_CLASSES = {
+    "AMB": "ambulatory",
+    "EMER": "emergency",
+    "IMP": "inpatient",
+    "VR": "virtual",
+    "HH": "home_health",
+}
+ACUTE_CLASSES = ("IMP", "EMER")  # visits for which ambulatory follow-up is measured
+FOLLOWUP_CLASSES = ("AMB", "VR")  # visits that count as follow-up
+FOLLOWUP_WINDOWS_DAYS = (7, 30)
+
 # Last value on or before discharge, LOINC code -> feature column.
 OBS_FEATURES = {
     "8480-6": "last_systolic_bp",
@@ -69,6 +81,46 @@ GOLD_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "died_in_hospital": "Patient death between admission and 1 day after discharge",
         "emergent_admission": f"EMER encounter started within {EMERGENT_WINDOW_HOURS} h before admission",
         "planned_admission": "admit_type_code is in config/codelists/planned_admission_snomed.csv",
+    },
+    "visit": {
+        "visit_id": "Encounter id (silver.encounter_v.id); one row per encounter",
+        "patient_id": "Reference key of the patient",
+        "class_code": "v3 ActCode encounter class (AMB, EMER, IMP, VR, HH, ...)",
+        "visit_category": "class_code as a label: " + ", ".join(VISIT_CLASSES.values()) + " or other",
+        "type_code": "SNOMED CT type of the encounter",
+        "type_display": "Display of type_code",
+        "reason_code": "SNOMED CT reason for the encounter, if recorded",
+        "reason_display": "Display of reason_code",
+        "period_start": "Visit start",
+        "period_end": "Visit end",
+        "duration_minutes": "period_end - period_start in minutes (null without an end)",
+        "age_at_visit": "Age in whole years at visit start",
+        "practitioner_id": "Reference key of the performing Practitioner",
+        "service_provider_id": "Reference key of the providing Organization",
+        "n_conditions": "Conditions recorded at this encounter",
+        "n_procedures": "Procedures performed at this encounter",
+        "n_medication_requests": "Medication orders written at this encounter",
+        "n_lab_results": "Laboratory observations recorded at this encounter",
+        "n_vital_signs": "Vital-sign observations recorded at this encounter",
+        "next_ambulatory_ts": "IMP and EMER visits: start of the first AMB or VR visit at or after this visit's end",
+        "days_to_ambulatory_followup": "Days from visit end to next_ambulatory_ts (null: none before simulation end)",
+    },
+    "patient_visit_summary": {
+        "patient_id": "Reference key of the patient",
+        "visit_year": "Calendar year of visit start",
+        "n_visits": "Visits of any class starting in the year",
+        **{f"n_{label}": f"{code} visits" for code, label in VISIT_CLASSES.items()},
+        "n_other": "Visits of any other class",
+        "total_visit_hours": "Sum of visit durations in hours",
+        "n_visits_with_diagnosis": "Visits at which at least one condition was recorded",
+        **{
+            f"inpatient_followup_{d}d": f"Inpatient encounters with an AMB or VR visit within {d} days of the end"
+            for d in FOLLOWUP_WINDOWS_DAYS
+        },
+        **{
+            f"emergency_followup_{d}d": f"Emergency encounters with an AMB or VR visit within {d} days of the end"
+            for d in FOLLOWUP_WINDOWS_DAYS
+        },
     },
 }
 
@@ -188,6 +240,85 @@ SELECT e.episode_id, e.patient_id, e.admit_ts, e.discharge_ts,
          AS emergent_admission,
        e.admit_type_code IN (SELECT snomed_code FROM planned_codes) AS planned_admission
 FROM episodes e JOIN silver.patient_v p ON p.id = e.patient_id
+"""
+
+
+def _sql_list(values: tuple[str, ...]) -> str:
+    return ", ".join(f"'{v}'" for v in values)
+
+
+def _per_encounter_count(table: str, alias: str) -> str:
+    return (
+        f"{alias} AS (SELECT encounter_id, COUNT(DISTINCT id) AS n FROM silver.{table} "
+        f"WHERE encounter_id IS NOT NULL GROUP BY encounter_id)"
+    )
+
+
+_VISIT_COUNTS = {
+    "n_conditions": "condition_v",
+    "n_procedures": "procedure_v",
+    "n_medication_requests": "medication_request_v",
+    "n_lab_results": "observation_labs_v",
+    "n_vital_signs": "observation_vitals_v",  # distinct ids: blood pressure is one Observation, two rows
+}
+
+VISIT_SQL = f"""
+WITH {", ".join(_per_encounter_count(table, f"c_{col}") for col, table in _VISIT_COUNTS.items())},
+acute AS (
+  SELECT id, patient_id, COALESCE(period_end, period_start) AS end_ts
+  FROM silver.encounter_v
+  WHERE class_code IN ({_sql_list(ACUTE_CLASSES)}) AND period_start IS NOT NULL
+), followup AS (
+  SELECT a.id, MIN(f.period_start) AS next_ambulatory_ts
+  FROM acute a JOIN silver.encounter_v f
+    ON f.patient_id = a.patient_id AND f.class_code IN ({_sql_list(FOLLOWUP_CLASSES)})
+   AND f.period_start >= a.end_ts
+  GROUP BY a.id
+)
+SELECT e.id AS visit_id, e.patient_id, e.class_code,
+       CASE e.class_code {" ".join(f"WHEN '{c}' THEN '{label}'" for c, label in VISIT_CLASSES.items())}
+            ELSE 'other' END AS visit_category,
+       e.type_code, e.type_display, e.reason_code, e.reason_display, e.period_start, e.period_end,
+       ROUND((unix_timestamp(e.period_end) - unix_timestamp(e.period_start)) / 60.0, 1) AS duration_minutes,
+       CAST(FLOOR(months_between(e.period_start, p.birth_date) / 12) AS INT) AS age_at_visit,
+       e.practitioner_id, e.service_provider_id,
+       {", ".join(f"COALESCE(c_{col}.n, 0) AS {col}" for col in _VISIT_COUNTS)},
+       f.next_ambulatory_ts,
+       ROUND((unix_timestamp(f.next_ambulatory_ts) - unix_timestamp(COALESCE(e.period_end, e.period_start)))
+             / 86400.0, 2) AS days_to_ambulatory_followup
+FROM silver.encounter_v e
+LEFT JOIN silver.patient_v p ON p.id = e.patient_id
+{chr(10).join(f"LEFT JOIN c_{col} ON c_{col}.encounter_id = e.id" for col in _VISIT_COUNTS)}
+LEFT JOIN followup f ON f.id = e.id
+"""
+
+
+def patient_visit_summary_sql(source: str) -> str:
+    """Visits per patient per calendar year, by class, from a table shaped like ``gold.visit``.
+
+    The research zone runs this over ``research.visit`` so years come from shifted dates.
+    """
+    by_class = ",\n       ".join(
+        f"COUNT(CASE WHEN class_code = '{code}' THEN 1 END) AS n_{label}" for code, label in VISIT_CLASSES.items()
+    )
+    followups = ",\n       ".join(
+        f"COUNT(CASE WHEN class_code = '{code}' AND days_to_ambulatory_followup <= {days} THEN 1 END)"
+        f" AS {label}_followup_{days}d"
+        for code, label in (("IMP", "inpatient"), ("EMER", "emergency"))
+        for days in FOLLOWUP_WINDOWS_DAYS
+    )
+    return f"""
+SELECT patient_id, YEAR(period_start) AS visit_year,
+       COUNT(*) AS n_visits,
+       {by_class},
+       COUNT(CASE WHEN class_code IS NULL OR class_code NOT IN ({_sql_list(tuple(VISIT_CLASSES))}) THEN 1 END)
+         AS n_other,
+       ROUND(COALESCE(SUM(duration_minutes), 0) / 60.0, 2) AS total_visit_hours,
+       COUNT(CASE WHEN n_conditions > 0 THEN 1 END) AS n_visits_with_diagnosis,
+       {followups}
+FROM {source}
+WHERE period_start IS NOT NULL
+GROUP BY patient_id, YEAR(period_start)
 """
 
 
@@ -346,7 +477,21 @@ def build_gold(spark: SparkSession, settings: Settings) -> list[TableResult]:
             write_table(spark, settings, spark.sql(EPISODE_SQL), "gold.encounter_episode"),
             ("silver.encounter_v", "silver.patient_v", "config/codelists/planned_admission_snomed.csv"),
         ),
+        TableResult(
+            "gold.visit",
+            write_table(spark, settings, spark.sql(VISIT_SQL), "gold.visit"),
+            ("silver.encounter_v", "silver.patient_v", *(f"silver.{t}" for t in _VISIT_COUNTS.values())),
+        ),
     ]
+    results.append(
+        TableResult(
+            "gold.patient_visit_summary",
+            write_table(
+                spark, settings, spark.sql(patient_visit_summary_sql("gold.visit")), "gold.patient_visit_summary"
+            ),
+            ("gold.visit",),
+        )
+    )
     start, end = cohort_window(settings)
     cohort = spark.sql(cohort_sql(start, end, settings.ml.readmission_window_days))
     results.append(
